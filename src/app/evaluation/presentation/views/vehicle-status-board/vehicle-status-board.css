@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: #17243c;
+  color: var(--fs-ink);
 }
 
 h1 {
@@ -9,7 +9,7 @@ h1 {
 }
 
 header p {
-  color: #607089;
+  color: var(--fs-muted);
 }
 
 .summary {
@@ -20,9 +20,9 @@ header p {
 }
 
 .metric {
-  background: white;
-  border: 1px solid #dbe3ed;
-  border-radius: 14px;
+  background: var(--fs-white);
+  border: 1px solid var(--fs-line);
+  border-radius: var(--fs-radius-md);
   padding: 20px;
 }
 
@@ -32,19 +32,19 @@ header p {
 }
 
 .ENABLED {
-  color: #16724b;
+  color: var(--fs-success);
 }
 
 .OBSERVED {
-  color: #946000;
+  color: var(--fs-warning);
 }
 
 .NOT_ENABLED {
-  color: #b42318;
+  color: var(--fs-danger);
 }
 
 .NOT_INSPECTED {
-  color: #475467;
+  color: var(--fs-neutral);
 }
 
 .filter {
@@ -53,9 +53,9 @@ header p {
 
 .table-wrapper {
   overflow: auto;
-  background: white;
-  border: 1px solid #dbe3ed;
-  border-radius: 14px;
+  background: var(--fs-white);
+  border: 1px solid var(--fs-line);
+  border-radius: var(--fs-radius-md);
 }
 
 table {
@@ -72,8 +72,8 @@ caption {
 }
 
 th {
-  background: #edf2f8;
-  color: #54627a;
+  background: var(--fs-table-head);
+  color: var(--fs-muted);
   font-size: 12px;
   text-transform: uppercase;
 }
@@ -81,36 +81,36 @@ th {
 th,
 td {
   padding: 16px;
-  border-bottom: 1px solid #e8edf3;
+  border-bottom: 1px solid var(--fs-line-soft);
 }
 
 .badge {
-  border-radius: 20px;
+  border-radius: var(--fs-radius-md);
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 700;
 }
 
 .badge.ENABLED {
-  background: #e5f5eb;
+  background: var(--fs-success-bg);
 }
 
 .badge.OBSERVED {
-  background: #fff3d6;
+  background: var(--fs-warning-bg);
 }
 
 .badge.NOT_ENABLED {
-  background: #fde9e8;
+  background: var(--fs-danger-bg);
 }
 
 .badge.NOT_INSPECTED {
-  background: #f0f3f6;
+  background: var(--fs-neutral-bg);
 }
 
 .override {
   margin-left: 8px;
   font-size: 12px;
-  color: #607089;
+  color: var(--fs-muted);
 }
 
 .empty {
@@ -119,10 +119,10 @@ td {
 }
 
 .error {
-  background: #fde9e8;
-  color: #b42318;
+  background: var(--fs-danger-bg);
+  color: var(--fs-danger);
   padding: 16px;
-  border-radius: 10px;
+  border-radius: var(--fs-radius-md);
 }
 
 @media (max-width: 800px) {
