@@ -17,25 +17,6 @@
 /* ─── 1. Design tokens ─────────────────────────────────────────────────── */
 
 :host {
-  --fs-primary-900: #0B2545;
-  --fs-primary-700: #13315C;
-  --fs-primary-500: #1D4E89;
-  --fs-primary-100: #D6E4F0;
-  --fs-accent-500:  #F4A261;
-  --fs-accent-300:  #FFB877;
-
-  --fs-neutral-050: #F7F8FA;
-  --fs-neutral-200: #E0E0E0;
-  --fs-neutral-700: #4A4A4A;
-  --fs-neutral-900: #1A1A1A;
-
-  --fs-surface: #FFFFFF;
-
-  --fs-sidebar-text:        #FFFFFF;
-  --fs-sidebar-text-muted:  #E8EEF7;
-  --fs-sidebar-text-subtle: #C9D7EA;
-
-  --fs-radius-md: 8px;
   --fs-transition: 150ms ease;
 
   display: block;
@@ -46,15 +27,15 @@
 
 .layout-container {
   height: 100%;
-  background-color: var(--fs-neutral-050);
+  background-color: var(--fs-paper);
 }
 
 /* ─── 3. Sidebar — header ──────────────────────────────────────────────── */
 
 .sidebar {
   width: 260px;
-  background-color: var(--fs-primary-700);
-  color: var(--fs-sidebar-text);
+  background-color: var(--fs-dark);
+  color: var(--fs-white);
   border: none;
   padding: 0;
   display: flex;
@@ -66,15 +47,7 @@
   align-items: center;
   gap: 12px;
   padding: 20px 20px 22px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.sidebar-header__icon {
-  font-size: 32px;
-  width: 32px;
-  height: 32px;
-  color: var(--fs-accent-500);
-  flex-shrink: 0;
+  border-bottom: 1px solid var(--fs-on-dark-line);
 }
 
 .sidebar-header__text {
@@ -88,13 +61,13 @@
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  color: var(--fs-sidebar-text);
-  letter-spacing: -0.01em;
+  color: var(--fs-white);
+  letter-spacing: -0.04em;
 }
 
 .sidebar-header__subtitle {
   font-size: 11px;
-  color: var(--fs-sidebar-text-subtle);
+  color: var(--fs-on-dark-subtle);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-top: 4px;
@@ -130,8 +103,8 @@
   padding: 0 12px 0 16px;
   border-radius: var(--fs-radius-md);
   background-color: transparent;
-  color: var(--fs-sidebar-text);
-  --mat-button-text-label-text-color: var(--fs-sidebar-text);
+  color: var(--fs-white);
+  --mat-button-text-label-text-color: var(--fs-white);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -155,7 +128,7 @@
   font-size: 20px;
   width: 20px;
   height: 20px;
-  color: var(--fs-sidebar-text-muted);
+  color: var(--fs-on-dark-muted);
   flex-shrink: 0;
   transition: color var(--fs-transition);
 }
@@ -172,22 +145,23 @@
 }
 
 .sidebar-link:hover {
-  background-color: rgba(255, 255, 255, 0.14);
-  color: var(--fs-sidebar-text);
+  background-color: var(--fs-on-dark-hover);
+  color: var(--fs-white);
 }
 
 .sidebar-link:hover .sidebar-link__icon {
-  color: var(--fs-accent-500);
+  color: var(--fs-lime);
 }
 
 .sidebar-link.active {
-  background-color: rgba(255, 255, 255, 0.2);
-  color: var(--fs-sidebar-text);
+  background-color: rgba(213, 237, 153, 0.14);
+  color: var(--fs-lime);
+  --mat-button-text-label-text-color: var(--fs-lime);
   font-weight: 600;
 }
 
 .sidebar-link.active .sidebar-link__icon {
-  color: var(--fs-accent-500);
+  color: var(--fs-lime);
 }
 
 .sidebar-link.active::before {
@@ -198,7 +172,7 @@
   transform: translateY(-50%);
   width: 3px;
   height: 60%;
-  background-color: var(--fs-accent-500);
+  background-color: var(--fs-lime);
   border-radius: 0 2px 2px 0;
 }
 
@@ -209,21 +183,21 @@
   align-items: center;
   gap: 6px;
   padding: 14px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--fs-on-dark-line);
 }
 
 .sidebar-footer__icon {
   font-size: 15px;
   width: 15px;
   height: 15px;
-  color: var(--fs-sidebar-text-subtle);
+  color: var(--fs-on-dark-subtle);
 }
 
 .sidebar-footer__version {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: var(--fs-sidebar-text-muted);
+  color: var(--fs-on-dark-muted);
 }
 
 /* ─── 6. Content wrapper ───────────────────────────────────────────────── */
@@ -232,7 +206,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: var(--fs-neutral-050);
+  background-color: var(--fs-paper);
 }
 
 /* ─── 7. Topbar ────────────────────────────────────────────────────────── */
@@ -242,10 +216,10 @@
   min-height: 72px;
   flex-shrink: 0;
   padding: 0 28px;
-  background-color: var(--fs-surface);
-  color: var(--fs-primary-900);
-  border-bottom: 1px solid var(--fs-neutral-200);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  background-color: var(--fs-white);
+  color: var(--fs-ink);
+  border-bottom: 1px solid var(--fs-line);
+  box-shadow: none;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -257,14 +231,6 @@
   gap: 12px;
 }
 
-.topbar__brand-icon {
-  font-size: 28px;
-  width: 28px;
-  height: 28px;
-  color: var(--fs-accent-500);
-  flex-shrink: 0;
-}
-
 .topbar__brand-text {
   display: flex;
   flex-direction: column;
@@ -274,14 +240,14 @@
 .topbar__title {
   font-size: 17px;
   font-weight: 700;
-  color: var(--fs-primary-900);
-  letter-spacing: -0.01em;
+  color: var(--fs-ink);
+  letter-spacing: -0.04em;
 }
 
 .topbar__subtitle {
   font-size: 10px;
   font-weight: 500;
-  color: var(--fs-neutral-700);
+  color: var(--fs-muted);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-top: 2px;
@@ -302,7 +268,7 @@
 .content {
   flex: 1 1 auto;
   padding: 28px 32px;
-  background-color: var(--fs-neutral-050);
+  background-color: var(--fs-paper);
 }
 
 /* ─── 9. Responsive breakpoints ────────────────────────────────────────── */

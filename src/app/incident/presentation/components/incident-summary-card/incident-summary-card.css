@@ -19,20 +19,20 @@
   font-weight: 500;
 }
 
-.severity-low { background: #e8f5e9; color: #2e7d32; }
-.severity-medium { background: #fff3e0; color: #ef6c00; }
-.severity-high { background: #ffebee; color: #c62828; }
-.severity-critical { background: #b71c1c; color: #fff; }
+.severity-low { background: var(--fs-success-bg); color: var(--fs-success); }
+.severity-medium { background: var(--fs-warning-bg); color: var(--fs-warning); }
+.severity-high { background: var(--fs-danger-bg); color: var(--fs-danger); }
+.severity-critical { background: var(--fs-critical); color: var(--fs-white); }
 
-.status-registered { background: #e3f2fd; color: #1565c0; }
-.status-in_review { background: #fff3e0; color: #ef6c00; }
-.status-resolved { background: #e8f5e9; color: #2e7d32; }
-.status-closed { background: #eceff1; color: #546e7a; }
+.status-registered { background: var(--fs-info-bg); color: var(--fs-info); }
+.status-in_review { background: var(--fs-warning-bg); color: var(--fs-warning); }
+.status-resolved { background: var(--fs-success-bg); color: var(--fs-success); }
+.status-closed { background: var(--fs-neutral-bg); color: var(--fs-neutral); }
 
 .meta {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #757575;
+  color: var(--fs-muted);
   font-size: 12px;
 }

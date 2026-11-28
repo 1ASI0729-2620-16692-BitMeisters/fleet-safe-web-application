@@ -30,7 +30,7 @@
 .dashboard-header p,
 .section-heading p {
   margin: 0;
-  color: var(--mat-sys-on-surface-variant, #777);
+  color: var(--mat-sys-on-surface-variant);
 }
 
 /* Metric cards */
@@ -46,9 +46,9 @@
 .dashboard-section {
   min-width: 0;
   padding: 0.95rem;
-  border: 1px solid var(--mat-sys-outline-variant, #ddd);
-  border-radius: 0.85rem;
-  background: var(--mat-sys-surface, #fff);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--fs-radius-md);
+  background: var(--mat-sys-surface);
 }
 
 .metric-card {
@@ -58,7 +58,7 @@
 }
 
 .metric-label {
-  color: var(--mat-sys-on-surface-variant, #777);
+  color: var(--mat-sys-on-surface-variant);
   font-size: 0.85rem;
 }
 
@@ -69,11 +69,11 @@
 }
 
 .critical-value {
-  color: #c62828;
+  color: var(--fs-danger);
 }
 
 .metric-description {
-  color: var(--mat-sys-on-surface-variant, #777);
+  color: var(--mat-sys-on-surface-variant);
   font-size: 0.78rem;
   line-height: 1.35;
 }
@@ -107,7 +107,7 @@
 
 .section-heading a,
 .data-item {
-  color: var(--mat-sys-primary, #315da8);
+  color: var(--mat-sys-primary);
   text-decoration: none;
 }
 
@@ -137,19 +137,19 @@
 }
 
 .status-card.enabled {
-  border-left-color: #2e7d32;
+  border-left-color: var(--fs-success);
 }
 
 .status-card.observed {
-  border-left-color: #ed9b24;
+  border-left-color: var(--fs-warning-accent);
 }
 
 .status-card.not-enabled {
-  border-left-color: #c62828;
+  border-left-color: var(--fs-danger);
 }
 
 .status-card.not-inspected {
-  border-left-color: #78909c;
+  border-left-color: var(--fs-neutral-accent);
 }
 
 /* Recent inspections and pending incidents */
@@ -174,7 +174,7 @@
   gap: 0.75rem;
   min-width: 0;
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--mat-sys-outline-variant, #eee);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
   color: inherit;
 }
 
@@ -196,28 +196,28 @@
 }
 
 .data-item-main span {
-  color: var(--mat-sys-on-surface-variant, #777);
+  color: var(--mat-sys-on-surface-variant);
   font-size: 0.78rem;
 }
 
 .status-pill {
   flex-shrink: 0;
   padding: 0.3rem 0.6rem;
-  border-radius: 2rem;
-  background: #fff3cd;
-  color: #805b00;
+  border-radius: var(--fs-radius-sm);
+  background: var(--fs-warning-bg);
+  color: var(--fs-warning);
   font-size: 0.72rem;
   font-weight: 600;
 }
 
 .status-pill.completed {
-  background: #e8f5e9;
-  color: #256b2a;
+  background: var(--fs-success-bg);
+  color: var(--fs-success);
 }
 
 .status-pill.critical {
-  background: #ffebee;
-  color: #b71c1c;
+  background: var(--fs-danger-bg);
+  color: var(--fs-critical);
 }
 
 /* Loading, empty and error states */
@@ -225,15 +225,15 @@
 .empty-state,
 .dashboard-message {
   padding: 1rem;
-  color: var(--mat-sys-on-surface-variant, #777);
+  color: var(--mat-sys-on-surface-variant);
   text-align: center;
 }
 
 .dashboard-alert {
   padding: 0.75rem 1rem;
-  border-radius: 0.6rem;
-  background: #fff3cd;
-  color: #805b00;
+  border-radius: var(--fs-radius-md);
+  background: var(--fs-warning-bg);
+  color: var(--fs-warning);
 }
 
 /* Responsive layout */
