@@ -11,8 +11,8 @@ html {
         theme-type: light,
       ),
       typography: (
-        plain-family: 'Inter',
-        brand-family: 'Plus Jakarta Sans',
+        plain-family: 'Arial',
+        brand-family: 'Arial',
         bold-weight: 700,
         medium-weight: 600,
         regular-weight: 400,
@@ -23,25 +23,48 @@ html {
 
   @include mat.theme-overrides(
     (
-      primary: #13315c,
-      corner-extra-small: 6px,
-      corner-small: 10px,
-      corner-medium: 14px,
-      corner-large: 20px,
-      corner-extra-large: 28px,
+      primary: #c43d17,
+      on-primary: #ffffff,
+      primary-container: #fbe3d9,
+      on-primary-container: #6e1f08,
+      secondary-container: #e9f4cc,
+      on-secondary-container: #172827,
+      tertiary: #246143,
+      on-tertiary: #ffffff,
+      tertiary-container: #d5ed99,
+      on-tertiary-container: #172827,
+      background: #f5f3ed,
+      on-background: #172827,
+      surface: #ffffff,
+      surface-bright: #ffffff,
+      on-surface: #172827,
+      surface-variant: #e9e8e0,
+      on-surface-variant: #5b6863,
+      surface-container-lowest: #ffffff,
+      surface-container-low: #f5f3ed,
+      surface-container: #f0eee7,
+      surface-container-high: #eae8e0,
+      surface-container-highest: #e4e3da,
+      outline: #7a877e,
+      outline-variant: #d8dcd3,
+      corner-extra-small: 4px,
+      corner-small: 4px,
+      corner-medium: 6px,
+      corner-large: 8px,
+      corner-extra-large: 12px,
     )
   );
 
   @include mat.button-overrides(
     (
       filled-container-height: 48px,
-      filled-container-shape: 12px,
+      filled-container-shape: 4px,
       outlined-container-height: 48px,
-      outlined-container-shape: 12px,
+      outlined-container-shape: 4px,
       protected-container-height: 48px,
-      protected-container-shape: 12px,
+      protected-container-shape: 4px,
       text-container-height: 48px,
-      text-container-shape: 12px,
+      text-container-shape: 4px,
       filled-hover-state-layer-opacity: 0.12,
       filled-focus-state-layer-opacity: 0.16,
       filled-pressed-state-layer-opacity: 0.2,
@@ -59,22 +82,22 @@ html {
 
   @include mat.card-overrides(
     (
-      elevated-container-shape: 20px,
-      filled-container-shape: 20px,
-      outlined-container-shape: 20px,
+      elevated-container-shape: 6px,
+      filled-container-shape: 6px,
+      outlined-container-shape: 6px,
       outlined-container-color: var(--mat-sys-surface),
     )
   );
 
   @include mat.form-field-overrides(
     (
-      outlined-container-shape: 12px,
+      outlined-container-shape: 4px,
     )
   );
 
   @include mat.snack-bar-overrides(
     (
-      container-shape: 14px,
+      container-shape: 6px,
     )
   );
 }

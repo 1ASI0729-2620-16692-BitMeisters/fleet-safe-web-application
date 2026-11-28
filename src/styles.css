@@ -18,3 +18,66 @@ body {
   border: 1px solid var(--mat-sys-outline-variant);
   box-shadow: var(--mat-sys-level3);
 }
+
+/* FleetSafe design tokens, shared with the website (US52). */
+:root {
+  --fs-paper: #f5f3ed;
+  --fs-ink: #172827;
+  --fs-dark: #142b28;
+  --fs-muted: #5b6863;
+  --fs-line: #d8dcd3;
+  --fs-line-soft: #e7e9e2;
+  --fs-line-strong: #8b968d;
+  --fs-white: #ffffff;
+  --fs-brand: #dd471a;
+  --fs-brand-action: #c43d17;
+  --fs-lime: #d5ed99;
+  --fs-lime-hover: #e5f7b9;
+  --fs-table-head: #eeede5;
+
+  --fs-on-dark-muted: #dfe7df;
+  --fs-on-dark-subtle: #a9bcb3;
+  --fs-on-dark-line: rgba(255, 255, 255, 0.12);
+  --fs-on-dark-hover: rgba(255, 255, 255, 0.1);
+
+  /* Status colors stay apart from the brand orange. Always pair them with a text label. */
+  --fs-success: #246143;
+  --fs-success-bg: #e4f1e6;
+  --fs-warning: #7a5200;
+  --fs-warning-bg: #fff0c7;
+  --fs-warning-accent: #d99a16;
+  --fs-danger: #a31f2b;
+  --fs-danger-bg: #fce6e8;
+  --fs-critical: #8a1220;
+  --fs-info: #1f5f78;
+  --fs-info-bg: #e2eff4;
+  --fs-neutral: #4d5a55;
+  --fs-neutral-bg: #ecede8;
+  --fs-neutral-accent: #8b968d;
+
+  --fs-radius-sm: 4px;
+  --fs-radius-md: 6px;
+  --fs-shadow-sm: 0 1px 2px rgba(23, 40, 39, 0.08);
+}
+
+/* Website logo mark: an "F" inside an orange shield. */
+.fs-logo-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 37px;
+  padding-right: 3px;
+  background: var(--fs-brand);
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+  color: var(--fs-white);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -3px;
+}
+
+.fs-logo-dot {
+  color: var(--fs-brand);
+}
