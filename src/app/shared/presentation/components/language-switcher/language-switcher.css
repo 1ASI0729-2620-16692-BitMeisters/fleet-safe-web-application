@@ -6,13 +6,13 @@
 /* ─── 1. Design tokens ─────────────────────────────────────────────────── */
 
 :host {
-  --ls-bg: #F1F3F7;
-  --ls-bg-hover: #E4E8EF;
-  --ls-bg-active: #13315C;
-  --ls-text: #4A4A4A;
-  --ls-text-hover: #0B2545;
-  --ls-text-active: #FFFFFF;
-  --ls-radius: 9999px;
+  --ls-bg: var(--fs-paper);
+  --ls-bg-hover: var(--fs-line-soft);
+  --ls-bg-active: var(--fs-ink);
+  --ls-text: var(--fs-muted);
+  --ls-text-hover: var(--fs-ink);
+  --ls-text-active: var(--fs-white);
+  --ls-radius: 4px;
   --ls-height: 34px;
   --ls-transition: 180ms ease;
 
@@ -29,7 +29,7 @@
   padding: 3px;
   background-color: var(--ls-bg);
   border-radius: var(--ls-radius);
-  border: none;
+  border: 1px solid var(--fs-line);
   gap: 2px;
   overflow: hidden;
 }
@@ -44,7 +44,7 @@
   border: none;
   border-radius: var(--ls-radius);
   color: var(--ls-text);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: inherit;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -83,7 +83,7 @@
 .language-toggle ::ng-deep .mat-button-toggle-checked {
   background-color: var(--ls-bg-active);
   color: var(--ls-text-active);
-  box-shadow: 0 1px 3px rgba(11, 37, 69, 0.25);
+  box-shadow: var(--fs-shadow-sm);
 }
 
 .language-toggle ::ng-deep .mat-button-toggle-checked .mat-button-toggle-label-content {
