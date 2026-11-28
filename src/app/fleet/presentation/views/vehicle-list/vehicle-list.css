@@ -38,7 +38,7 @@
 .table-wrapper {
   overflow-x: auto;
   border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 12px;
+  border-radius: var(--fs-radius-md);
 }
 
 .plate {
@@ -57,7 +57,7 @@
 
 .state-error {
   flex-wrap: wrap;
-  border-radius: 12px;
+  border-radius: var(--fs-radius-md);
   background: var(--mat-sys-error-container);
   color: var(--mat-sys-on-error-container);
 }
