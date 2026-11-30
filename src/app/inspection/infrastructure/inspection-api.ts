@@ -36,6 +36,9 @@ export class InspectionApi extends BaseApi {
   createInspection = (inspection: Inspection): Observable<Inspection> =>
     this.inspectionsEndpoint.create(inspection);
 
+  getOngoingInspection = (vehicleId: string): Observable<Inspection | null> =>
+    this.inspectionsEndpoint.findInProgress(vehicleId);
+
   registerResult = (
     inspectionId: string,
     inspectionItemId: string,

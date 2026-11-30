@@ -3,6 +3,7 @@ import { Observable, catchError, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { BaseApiEndpoint } from '../../shared/infrastructure/base-api-endpoint';
 import { Evidence } from '../domain/model/evidence.entity';
+import { InspectionStatus } from '../domain/model/inspection-status.enum';
 import { InspectionResultEntry } from '../domain/model/inspection-result-entry.entity';
 import { Observation } from '../domain/model/observation.entity';
 import { Inspection } from '../domain/model/inspection.entity';
@@ -86,6 +87,24 @@ export class InspectionsApiEndpoint extends BaseApiEndpoint<
       .pipe(
         map((resource) => this.assembler.toEvidenceFromResource(resource)),
         catchError(this.handleError('Failed to save the photo')),
+      );
+  }
+
+  /**
+   * The inspection of a vehicle that is still open. The backend only returns to a driver the
+   * inspections they performed.
+   */
+  findInProgress(vehicleId: string): Observable<Inspection | null> {
+    return this.http
+      .get<InspectionResource[]>(inspectionsApiEndpointUrl, { params: { vehicleId } })
+      .pipe(
+        map((resources) => {
+          const ongoing = resources.find(
+            (resource) => resource.status === InspectionStatus.IN_PROGRESS,
+          );
+          return ongoing ? this.assembler.toEntityFromResource(ongoing) : null;
+        }),
+        catchError(this.handleError('Failed to look for an inspection in progress')),
       );
   }
 
