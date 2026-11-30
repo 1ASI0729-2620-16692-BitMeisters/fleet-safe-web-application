@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { concatMap, from, last, of, retry, switchMap } from 'rxjs';
+import { concatMap, from, last, map, of, retry, switchMap } from 'rxjs';
 import { Notifier } from '../../shared/application/notifier';
 import { AssignedVehicle } from '../domain/model/assigned-vehicle.entity';
 import { InspectionItem } from '../domain/model/inspection-item.entity';
@@ -29,6 +29,9 @@ export class InspectionStore {
 
   private readonly noVehicleAssignedSignal = signal<boolean>(false);
   readonly noVehicleAssigned = this.noVehicleAssignedSignal.asReadonly();
+
+  private readonly ongoingInspectionSignal = signal<Inspection | null>(null);
+  readonly ongoingInspection = this.ongoingInspectionSignal.asReadonly();
 
   private readonly currentInspectionSignal = signal<Inspection | null>(null);
   readonly currentInspection = this.currentInspectionSignal.asReadonly();
@@ -79,12 +82,23 @@ export class InspectionStore {
     this.errorSignal.set(null);
     this.noVehicleAssignedSignal.set(false);
     this.assignedVehicleSignal.set(null);
+    this.ongoingInspectionSignal.set(null);
     this.inspectionApi
       .getAssignedVehicle()
-      .pipe(takeUntilDestroyed(this.destroyRef), retry(2))
+      .pipe(
+        retry(2),
+        switchMap((vehicle) =>
+          this.inspectionApi.getOngoingInspection(vehicle.vehicleId).pipe(
+            retry(2),
+            map((ongoing) => ({ vehicle, ongoing })),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: (vehicle) => {
+        next: ({ vehicle, ongoing }) => {
           this.assignedVehicleSignal.set(vehicle);
+          this.ongoingInspectionSignal.set(ongoing);
           this.loadingSignal.set(false);
         },
         error: (err) => {
@@ -101,6 +115,7 @@ export class InspectionStore {
   loadInspection = (id: string): void => {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
+    if (this.currentInspectionSignal()?.id !== id) this.currentInspectionSignal.set(null);
     this.inspectionApi
       .getInspection(id)
       .pipe(retry(2))
@@ -122,7 +137,6 @@ export class InspectionStore {
     this.currentInspectionSignal.set(inspection);
     this.inspectionApi
       .createInspection(inspection)
-      .pipe(retry(2))
       .subscribe({
         next: (createdInspection) => {
           this.currentInspectionSignal.set(createdInspection);
@@ -132,6 +146,36 @@ export class InspectionStore {
         },
         error: (err) => {
           this.currentInspectionSignal.set(null);
+          if (this.isConflict(err)) {
+            this.openOngoingInspection(inspection.vehicleId, started);
+            return;
+          }
+          this.errorSignal.set(this.formatError(err, 'Failed to start the inspection'));
+          this.loadingSignal.set(false);
+        },
+      });
+  };
+
+  private openOngoingInspection = (
+    vehicleId: string,
+    opened?: (inspection: Inspection) => void,
+  ): void => {
+    this.inspectionApi
+      .getOngoingInspection(vehicleId)
+      .pipe(retry(2))
+      .subscribe({
+        next: (ongoing) => {
+          this.loadingSignal.set(false);
+          if (!ongoing) {
+            this.errorSignal.set('inspection.start.conflict');
+            return;
+          }
+          this.ongoingInspectionSignal.set(ongoing);
+          this.currentInspectionSignal.set(ongoing);
+          this.notifier.info('inspection.notifications.resumed');
+          opened?.(ongoing);
+        },
+        error: (err) => {
           this.errorSignal.set(this.formatError(err, 'Failed to start the inspection'));
           this.loadingSignal.set(false);
         },
@@ -240,6 +284,9 @@ export class InspectionStore {
           ),
       });
   };
+
+  private isConflict = (error: unknown): boolean =>
+    error instanceof Error && error.message.endsWith(': 409');
 
   private isNotFound = (error: unknown): boolean =>
     error instanceof Error && error.message.includes('Resource not found');
