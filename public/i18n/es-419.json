@@ -12,7 +12,8 @@
     "evaluationAndAuthorization": "Evaluación y Autorización",
     "incidentManagement": "Gestión de Incidencias",
     "preferredLanguage": "Idioma preferido",
-    "openMenu": "Abrir menú"
+    "openMenu": "Abrir menú",
+    "subscription": "Suscripción"
   },
   "validation": {
     "required": "El campo {{field}} es obligatorio.",
@@ -765,7 +766,9 @@
     "newUser": "Nuevo usuario",
     "vehicleStatusBoard": "Estado de los vehículos",
     "inspectionSummary": "Resumen de la inspección",
-    "inspectionResult": "Resultado de la inspección"
+    "inspectionResult": "Resultado de la inspección",
+    "subscription": "Suscripción",
+    "plans": "Planes"
   },
   "paginator": {
     "itemsPerPage": "Elementos por página:",
@@ -847,6 +850,84 @@
       "OBSERVED": "Observado",
       "NOT_ENABLED": "No habilitado",
       "NOT_INSPECTED": "Sin inspección"
+    }
+  },
+  "subscriptions": {
+    "loading": "Cargando la suscripción",
+    "retry": "Reintentar",
+    "status": {
+      "ACTIVE": "Activa",
+      "CANCELLED": "Cancelada"
+    },
+    "price": {
+      "free": "Gratis",
+      "agreed": "A convenir con ventas",
+      "perVehicle": "por vehículo/mes"
+    },
+    "features": {
+      "PRE_OPERATIONAL_INSPECTION": "Inspecciones preoperacionales digitales",
+      "FLEET_REGISTRY": "Registro de vehículos y conductores",
+      "OPERATIONAL_STATUS": "Estado operativo de cada vehículo",
+      "INCIDENT_MANAGEMENT": "Gestión de incidencias y acciones correctivas",
+      "VEHICLE_DOCUMENTATION": "Control de la documentación vehicular",
+      "ADVANCED_FOLLOW_UP": "Seguimiento avanzado de cada vehículo",
+      "MULTIPLE_FLEETS": "Múltiples flotas y usuarios",
+      "GUIDED_ONBOARDING": "Implementación acompañada"
+    },
+    "current": {
+      "title": "Mi suscripción",
+      "subtitle": "El plan al que está suscrita tu empresa y cuándo se renueva.",
+      "plan": "Plan actual",
+      "vehicles": "Vehículos cubiertos",
+      "monthlyTotal": "Total mensual",
+      "startedAt": "Inicio",
+      "renewsAt": "Renovación",
+      "noRenewal": "No se renueva",
+      "change": "Cambiar de plan",
+      "cancel": "Cancelar suscripción",
+      "cancelQuestion": "¿Cancelar la suscripción de tu empresa?",
+      "cancelConsequence": "Ya no se renovará y tu empresa quedará sin plan.",
+      "confirmCancel": "Sí, cancelarla",
+      "keep": "Mantener mi suscripción",
+      "none": "Tu empresa todavía no tiene una suscripción activa.",
+      "seePlans": "Ver los planes"
+    },
+    "plans": {
+      "title": "Planes",
+      "subtitle": "Elige cuántos vehículos cubrir y compara cuánto cuesta y qué incluye cada plan.",
+      "back": "Mi suscripción",
+      "vehicles": "Vehículos a cubrir",
+      "vehiclesHint": "Los planes se cobran por vehículo y por mes.",
+      "currentPlan": "Plan actual",
+      "noLimit": "Sin límite de vehículos",
+      "upTo": "Hasta {{count}} vehículos",
+      "totalFor": "Total por {{count}} vehículos:",
+      "exceeds": "Este plan cubre hasta {{count}} vehículos.",
+      "alreadyYours": "Ya tienes este plan para esta cantidad de vehículos.",
+      "choose": "Elegir este plan",
+      "contactSales": "Contactar a ventas",
+      "confirmTitle": "Confirma tu suscripción",
+      "confirmText": "Tu empresa quedará suscrita a {{plan}} por {{count}} vehículos.",
+      "monthlyTotal": "Total mensual:",
+      "replacesCurrent": "Esto reemplaza tu suscripción actual.",
+      "confirm": "Suscribirse",
+      "cancelChoice": "Volver",
+      "FREE": {
+        "name": "Free",
+        "description": "Empieza con las funciones esenciales de FleetSafe."
+      },
+      "PREMIUM": {
+        "name": "Premium",
+        "description": "Herramientas avanzadas para flotas en crecimiento."
+      },
+      "ENTERPRISE": {
+        "name": "Enterprise",
+        "description": "Una solución completa para grandes organizaciones de carga."
+      }
+    },
+    "notifications": {
+      "subscribed": "Tu empresa ya está suscrita.",
+      "cancelled": "La suscripción fue cancelada."
     }
   }
 }

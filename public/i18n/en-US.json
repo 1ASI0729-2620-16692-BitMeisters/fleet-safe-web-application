@@ -12,7 +12,8 @@
     "evaluationAndAuthorization": "Evaluation and Authorization",
     "incidentManagement": "Incident Management",
     "preferredLanguage": "Preferred language",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "subscription": "Subscription"
   },
   "validation": {
     "required": "The field {{field}} is required.",
@@ -765,7 +766,9 @@
     "newUser": "New user",
     "vehicleStatusBoard": "Vehicle status",
     "inspectionSummary": "Inspection summary",
-    "inspectionResult": "Inspection result"
+    "inspectionResult": "Inspection result",
+    "subscription": "Subscription",
+    "plans": "Plans"
   },
   "paginator": {
     "itemsPerPage": "Items per page:",
@@ -847,6 +850,84 @@
       "OBSERVED": "Observed",
       "NOT_ENABLED": "Not Enabled",
       "NOT_INSPECTED": "Not inspected"
+    }
+  },
+  "subscriptions": {
+    "loading": "Loading the subscription",
+    "retry": "Retry",
+    "status": {
+      "ACTIVE": "Active",
+      "CANCELLED": "Cancelled"
+    },
+    "price": {
+      "free": "Free",
+      "agreed": "Agreed with sales",
+      "perVehicle": "per vehicle/month"
+    },
+    "features": {
+      "PRE_OPERATIONAL_INSPECTION": "Digital pre-trip inspections",
+      "FLEET_REGISTRY": "Vehicle and driver registry",
+      "OPERATIONAL_STATUS": "Operational status of each vehicle",
+      "INCIDENT_MANAGEMENT": "Issue and corrective-action management",
+      "VEHICLE_DOCUMENTATION": "Vehicle document control",
+      "ADVANCED_FOLLOW_UP": "Advanced follow-up of every vehicle",
+      "MULTIPLE_FLEETS": "Multiple fleets and users",
+      "GUIDED_ONBOARDING": "Guided onboarding"
+    },
+    "current": {
+      "title": "My subscription",
+      "subtitle": "The plan your company is subscribed to and when it renews.",
+      "plan": "Current plan",
+      "vehicles": "Vehicles covered",
+      "monthlyTotal": "Monthly total",
+      "startedAt": "Started on",
+      "renewsAt": "Renews on",
+      "noRenewal": "Does not renew",
+      "change": "Change plan",
+      "cancel": "Cancel subscription",
+      "cancelQuestion": "Cancel the subscription of your company?",
+      "cancelConsequence": "It will no longer renew and your company will be left without a plan.",
+      "confirmCancel": "Yes, cancel it",
+      "keep": "Keep my subscription",
+      "none": "Your company has no active subscription yet.",
+      "seePlans": "See the plans"
+    },
+    "plans": {
+      "title": "Plans",
+      "subtitle": "Choose how many vehicles to cover and compare what each plan costs and includes.",
+      "back": "My subscription",
+      "vehicles": "Vehicles to cover",
+      "vehiclesHint": "Plans are priced per vehicle and per month.",
+      "currentPlan": "Current plan",
+      "noLimit": "No vehicle limit",
+      "upTo": "Up to {{count}} vehicles",
+      "totalFor": "Total for {{count}} vehicles:",
+      "exceeds": "This plan covers up to {{count}} vehicles.",
+      "alreadyYours": "You already have this plan for this number of vehicles.",
+      "choose": "Choose this plan",
+      "contactSales": "Contact sales",
+      "confirmTitle": "Confirm your subscription",
+      "confirmText": "Your company will be subscribed to {{plan}} for {{count}} vehicles.",
+      "monthlyTotal": "Monthly total:",
+      "replacesCurrent": "This replaces your current subscription.",
+      "confirm": "Subscribe",
+      "cancelChoice": "Go back",
+      "FREE": {
+        "name": "Free",
+        "description": "Start with the essential FleetSafe features."
+      },
+      "PREMIUM": {
+        "name": "Premium",
+        "description": "Advanced tools for growing fleets."
+      },
+      "ENTERPRISE": {
+        "name": "Enterprise",
+        "description": "A complete solution for large freight organizations."
+      }
+    },
+    "notifications": {
+      "subscribed": "Your company is now subscribed.",
+      "cancelled": "The subscription was cancelled."
     }
   }
 }
