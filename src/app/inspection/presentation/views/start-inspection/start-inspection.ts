@@ -43,6 +43,10 @@ export class StartInspection extends BaseForm {
     odometer: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
   });
 
+  resume(inspection: Inspection): void {
+    this.router.navigate(['/inspections', inspection.id, 'execute']).then();
+  }
+
   submit(): void {
     const vehicle = this.store.assignedVehicle();
     if (this.form.invalid || !vehicle) {
