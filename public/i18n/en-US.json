@@ -105,10 +105,17 @@
       "odometerMin": "The odometer reading cannot be negative.",
       "submit": "Start inspection",
       "starting": "Starting inspection",
-      "odometerHint": "Read it from the vehicle dashboard."
+      "odometerHint": "Read it from the vehicle dashboard.",
+      "conflict": "This vehicle already has an inspection in progress that you cannot open. Contact your supervisor."
     },
     "notifications": {
-      "started": "Inspection started."
+      "started": "Inspection started.",
+      "resumed": "This vehicle already had an inspection in progress. We opened it."
+    },
+    "ongoing": {
+      "title": "Inspection in progress",
+      "details": "Started on {{date}} · {{odometer}} km · Items answered: {{answered}}",
+      "resume": "Continue inspection"
     },
     "category": {
       "SAFETY_COMPONENT": "Safety components",

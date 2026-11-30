@@ -105,10 +105,17 @@
       "odometerMin": "La lectura del odómetro no puede ser negativa.",
       "submit": "Iniciar inspección",
       "starting": "Iniciando inspección",
-      "odometerHint": "Léelo en el tablero del vehículo."
+      "odometerHint": "Léelo en el tablero del vehículo.",
+      "conflict": "Este vehículo ya tiene una inspección en curso que no puedes abrir. Comunícate con tu supervisor."
     },
     "notifications": {
-      "started": "Inspección iniciada."
+      "started": "Inspección iniciada.",
+      "resumed": "Este vehículo ya tenía una inspección en curso. La abrimos."
+    },
+    "ongoing": {
+      "title": "Inspección en curso",
+      "details": "Iniciada el {{date}} · {{odometer}} km · Elementos respondidos: {{answered}}",
+      "resume": "Continuar inspección"
     },
     "category": {
       "SAFETY_COMPONENT": "Componentes de seguridad",
