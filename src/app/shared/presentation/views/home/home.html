@@ -82,7 +82,6 @@
             <h2>{{ 'home.dashboard.recentInspections' | translate }}</h2>
             <p>{{ 'home.dashboard.recentInspectionsDescription' | translate }}</p>
           </div>
-          <a routerLink="/inspections/new">{{ 'home.dashboard.newInspection' | translate }}</a>
         </div>
 
         @if (recentInspections().length === 0) {
@@ -90,7 +89,7 @@
         } @else {
           <div class="data-list">
             @for (inspection of recentInspections(); track inspection.id) {
-              <a class="data-item" [routerLink]="['/inspections', inspection.id, 'summary']">
+              <div class="data-item">
                 <div class="data-item-main">
                   <strong>{{ inspection.vehicleId }}</strong>
                   <span>{{ inspection.startedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
@@ -98,7 +97,7 @@
                 <span class="status-pill" [class.completed]="inspection.status === 'COMPLETED'">
                   {{ ('home.dashboard.inspectionStatus.' + inspection.status) | translate }}
                 </span>
-              </a>
+              </div>
             }
           </div>
         }
