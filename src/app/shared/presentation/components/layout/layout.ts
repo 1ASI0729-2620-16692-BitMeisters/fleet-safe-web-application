@@ -75,6 +75,7 @@ export class Layout {
       label: 'layout.preOperationalInspection',
       icon: 'checklist',
       category: 'support',
+      roles: [Role.DRIVER],
     },
     {
       link: '/evaluation',
@@ -88,12 +89,14 @@ export class Layout {
       label: 'layout.fleetManagement',
       icon: 'local_shipping',
       category: 'support',
+      roles: [Role.FLEET_SUPERVISOR, Role.ADMINISTRATOR],
     },
     {
       link: '/vehicle-documentation',
       label: 'layout.vehicleDocumentation',
       icon: 'description',
       category: 'support',
+      roles: [Role.FLEET_SUPERVISOR, Role.ADMINISTRATOR],
     },
     {
       link: '/iam',
