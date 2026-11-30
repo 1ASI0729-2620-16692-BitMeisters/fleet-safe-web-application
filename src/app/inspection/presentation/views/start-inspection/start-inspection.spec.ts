@@ -52,6 +52,13 @@ describe('StartInspection', () => {
     expect(fixture.nativeElement.textContent).toContain('Volvo FH 460');
   });
 
+  it('reloads the assigned vehicle every time the screen opens', () => {
+    const store = fakeStore({ vehicle });
+    render(store);
+
+    expect(store.loadAssignedVehicle).toHaveBeenCalledTimes(1);
+  });
+
   it('tells the driver when no vehicle is assigned', () => {
     const fixture = render(fakeStore({ noVehicleAssigned: true }));
 
