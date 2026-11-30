@@ -178,7 +178,7 @@
       "failed": "Fallas",
       "evaluationNotice": "Al enviar, el sistema evaluará el vehículo según las reglas de su empresa.",
       "submitInspection": "Enviar inspección",
-      "pendingFindings": "A {{count}} hallazgos todavía les falta la observación o la foto."
+      "pendingFindings": "Hallazgos sin observación o foto: {{count}}"
     },
     "resultScreen": {
       "title": "Resultado",

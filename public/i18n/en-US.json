@@ -178,7 +178,7 @@
       "failed": "Failed",
       "evaluationNotice": "On submit, the system evaluates the vehicle against your company rules.",
       "submitInspection": "Submit inspection",
-      "pendingFindings": "{{count}} findings still need their observation or photo."
+      "pendingFindings": "Findings still missing their observation or photo: {{count}}"
     },
     "resultScreen": {
       "title": "Result",
