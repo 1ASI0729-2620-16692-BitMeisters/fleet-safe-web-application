@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { concatMap, from, last, of, retry, switchMap } from 'rxjs';
 import { Notifier } from '../../shared/application/notifier';
@@ -13,6 +13,7 @@ import { InspectionApi } from '../infrastructure/inspection-api';
 export class InspectionStore {
   private readonly inspectionApi = inject(InspectionApi);
   private readonly notifier = inject(Notifier);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly inspectionItemsSignal = signal<InspectionItem[]>([]);
   readonly inspectionItems = this.inspectionItemsSignal.asReadonly();
@@ -77,9 +78,10 @@ export class InspectionStore {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
     this.noVehicleAssignedSignal.set(false);
+    this.assignedVehicleSignal.set(null);
     this.inspectionApi
       .getAssignedVehicle()
-      .pipe(takeUntilDestroyed(), retry(2))
+      .pipe(takeUntilDestroyed(this.destroyRef), retry(2))
       .subscribe({
         next: (vehicle) => {
           this.assignedVehicleSignal.set(vehicle);
@@ -162,7 +164,12 @@ export class InspectionStore {
     });
   };
 
-  saveFinding = (item: InspectionItem, description: string, photos: File[], done: () => void): void => {
+  saveFinding = (
+    item: InspectionItem,
+    description: string,
+    photos: File[],
+    done: () => void,
+  ): void => {
     const inspection = this.currentInspectionSignal();
     const result = inspection?.resultFor(item.id);
     if (!inspection || !result || this.savingFindingSignal()) return;
@@ -180,7 +187,9 @@ export class InspectionStore {
           photos.length === 0
             ? of(observation)
             : from(photos).pipe(
-                concatMap((photo) => this.inspectionApi.attachEvidence(inspection.id, observation.id, photo)),
+                concatMap((photo) =>
+                  this.inspectionApi.attachEvidence(inspection.id, observation.id, photo),
+                ),
                 last(),
               ),
         ),
@@ -225,7 +234,10 @@ export class InspectionStore {
       .pipe(retry(2))
       .subscribe({
         next: (status) => this.vehicleStatusSignal.set(status),
-        error: (err) => this.errorSignal.set(this.formatError(err, 'Failed to load the result of the inspection')),
+        error: (err) =>
+          this.errorSignal.set(
+            this.formatError(err, 'Failed to load the result of the inspection'),
+          ),
       });
   };
 
