@@ -18,6 +18,8 @@ export const environment = {
   backendInspectionItemsEndpointPath: '/inspection-items',
   backendDocumentTypesEndpointPath: '/document-types',
   backendOperationalStatusesEndpointPath: '/operational-statuses',
+  backendPlansEndpointPath: '/plans',
+  backendSubscriptionsEndpointPath: '/subscriptions',
   platformProviderVehicleAssignmentEndpointPath: '/drivers/me/vehicle-assignment',
   platformProviderVehiclesEndpointPath: '/vehicles',
 };
