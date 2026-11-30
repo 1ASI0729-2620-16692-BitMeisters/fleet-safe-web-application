@@ -1,0 +1,101 @@
+<div class="page">
+
+  <div class="page-header">
+    <h1>{{ 'subscriptions.current.title' | translate }}</h1>
+    <p>{{ 'subscriptions.current.subtitle' | translate }}</p>
+  </div>
+
+  @if (store.error(); as errorKey) {
+    <div class="state state-error" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <span>{{ errorKey | translate }}</span>
+      <button mat-stroked-button type="button" (click)="store.load()">
+        <mat-icon>refresh</mat-icon>
+        {{ 'subscriptions.retry' | translate }}
+      </button>
+    </div>
+  } @else if (store.loading()) {
+    <div class="state" role="status" aria-live="polite">
+      <mat-progress-spinner mode="indeterminate" diameter="40" [attr.aria-label]="'subscriptions.loading' | translate" />
+    </div>
+  } @else if (store.current(); as subscription) {
+
+    <section class="summary" aria-labelledby="current-plan-name">
+      <div class="summary-head">
+        <div>
+          <span class="eyebrow">{{ 'subscriptions.current.plan' | translate }}</span>
+          <h2 id="current-plan-name">{{ 'subscriptions.plans.' + subscription.planCode + '.name' | translate }}</h2>
+        </div>
+        <span class="badge badge-active">{{ 'subscriptions.status.' + subscription.status | translate }}</span>
+      </div>
+
+      <dl class="details">
+        <div>
+          <dt>{{ 'subscriptions.current.vehicles' | translate }}</dt>
+          <dd>{{ subscription.vehicles }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'subscriptions.current.monthlyTotal' | translate }}</dt>
+          <dd>
+            @if (subscription.monthlyTotal === null) {
+              {{ 'subscriptions.price.agreed' | translate }}
+            } @else if (subscription.monthlyTotal === 0) {
+              {{ 'subscriptions.price.free' | translate }}
+            } @else {
+              {{ currencySymbol(subscription.currency) }} {{ subscription.monthlyTotal | number: '1.2-2' }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'subscriptions.current.startedAt' | translate }}</dt>
+          <dd>{{ subscription.startedAt | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'subscriptions.current.renewsAt' | translate }}</dt>
+          <dd>
+            @if (subscription.renewsAt) {
+              {{ subscription.renewsAt | date: 'dd/MM/yyyy' }}
+            } @else {
+              {{ 'subscriptions.current.noRenewal' | translate }}
+            }
+          </dd>
+        </div>
+      </dl>
+
+      @if (confirmingCancel()) {
+        <div class="confirm" role="alertdialog" aria-labelledby="cancel-question" aria-describedby="cancel-consequence">
+          <p id="cancel-question"><strong>{{ 'subscriptions.current.cancelQuestion' | translate }}</strong></p>
+          <p id="cancel-consequence">{{ 'subscriptions.current.cancelConsequence' | translate }}</p>
+          <div class="actions">
+            <button mat-flat-button class="danger" type="button" [disabled]="store.saving()" (click)="cancelSubscription()">
+              {{ 'subscriptions.current.confirmCancel' | translate }}
+            </button>
+            <button mat-button type="button" [disabled]="store.saving()" (click)="confirmingCancel.set(false)">
+              {{ 'subscriptions.current.keep' | translate }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="actions">
+          <a mat-flat-button routerLink="/subscriptions/plans">
+            <mat-icon>swap_horiz</mat-icon>
+            {{ 'subscriptions.current.change' | translate }}
+          </a>
+          <button mat-stroked-button type="button" (click)="confirmingCancel.set(true)">
+            {{ 'subscriptions.current.cancel' | translate }}
+          </button>
+        </div>
+      }
+    </section>
+
+  } @else {
+
+    <section class="empty-state">
+      <mat-icon aria-hidden="true">workspace_premium</mat-icon>
+      <p>{{ 'subscriptions.current.none' | translate }}</p>
+      <a mat-flat-button routerLink="/subscriptions/plans">{{ 'subscriptions.current.seePlans' | translate }}</a>
+    </section>
+
+  }
+
+</div>

@@ -11,10 +11,12 @@ const vehicleDocumentationRoutes = () => import('./vehicle-documentation/present
 const evaluationRoutes = () => import('./evaluation/presentation/evaluation.routes').then((m) => m.evaluationRoutes);
 const fleetRoutes = () => import('./fleet/presentation/fleet.routes').then((m) => m.fleetRoutes);
 const iamRoutes = () => import('./iam/presentation/iam.routes').then((m) => m.iamRoutes);
+const subscriptionsRoutes = () => import('./subscriptions/presentation/subscriptions.routes').then((m) => m.subscriptionsRoutes);
 const pageNotFound = () => import('./shared/presentation/views/page-not-found/page-not-found').then((m) => m.PageNotFound);
 
 const driverOnly = roleGuard(Role.DRIVER);
 const managersOnly = roleGuard(Role.FLEET_SUPERVISOR, Role.ADMINISTRATOR);
+const administratorsOnly = roleGuard(Role.ADMINISTRATOR);
 
 export const routes: Routes = [
   { path: 'home', component: Home, title: 'titles.home', canActivate: [iamGuard, managersOnly] },
@@ -26,6 +28,7 @@ export const routes: Routes = [
   { path: 'fleet', loadChildren: fleetRoutes, title: 'titles.fleet', canActivate: [iamGuard, managersOnly], },
   { path: 'vehicle-documentation', loadChildren: vehicleDocumentationRoutes, canActivate: [iamGuard, managersOnly], },
   { path: 'iam', loadChildren: iamRoutes },
+  { path: 'subscriptions', loadChildren: subscriptionsRoutes, canActivate: [iamGuard, administratorsOnly] },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
   { path: '**', loadComponent: pageNotFound, title: 'titles.pageNotFound' },
 ];
