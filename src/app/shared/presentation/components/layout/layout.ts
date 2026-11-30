@@ -105,6 +105,13 @@ export class Layout {
       category: 'generic',
       roles: [Role.ADMINISTRATOR],
     },
+    {
+      link: '/subscriptions',
+      label: 'layout.subscription',
+      icon: 'workspace_premium',
+      category: 'generic',
+      roles: [Role.ADMINISTRATOR],
+    },
   ]);
 
   options = computed(() =>
