@@ -180,6 +180,21 @@
                 </td>
               </ng-container>
 
+              <ng-container matColumnDef="okCount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.inspectionCompliant' | translate }}</th>
+                <td mat-cell *matCellDef="let inspection">{{ inspection.okCount }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="observedCount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.inspectionObserved' | translate }}</th>
+                <td mat-cell *matCellDef="let inspection">{{ inspection.observedCount }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="failedCount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.inspectionFailed' | translate }}</th>
+                <td mat-cell *matCellDef="let inspection">{{ inspection.failedCount }}</td>
+              </ng-container>
+
               <tr mat-header-row *matHeaderRowDef="inspectionColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: inspectionColumns"></tr>
 

@@ -5,7 +5,8 @@ import { BaseEntity } from '../../../shared/domain/model/base-entity';
  * @remarks
  * It is a read-only summary. The inspection itself belongs to the Pre-Operational Inspection
  * context, so only what the history needs is kept and the vehicle and driver are referenced by
- * identifier. The status is the text published by that context ('IN_PROGRESS', 'COMPLETED').
+ * identifier. The status is the text published by that context ('IN_PROGRESS', 'COMPLETED'). The
+ * counts say how many items were registered as OK, OBSERVED and FAIL.
  */
 export class VehicleInspectionSummary implements BaseEntity {
   readonly #id: string;
@@ -14,6 +15,9 @@ export class VehicleInspectionSummary implements BaseEntity {
   readonly #status: string;
   readonly #odometer: number;
   readonly #startedAt: string;
+  readonly #okCount: number;
+  readonly #observedCount: number;
+  readonly #failedCount: number;
 
   constructor(props: {
     id: string;
@@ -22,6 +26,9 @@ export class VehicleInspectionSummary implements BaseEntity {
     status: string;
     odometer: number;
     startedAt: string;
+    okCount: number;
+    observedCount: number;
+    failedCount: number;
   }) {
     this.#id = props.id;
     this.#vehicleId = props.vehicleId;
@@ -29,6 +36,9 @@ export class VehicleInspectionSummary implements BaseEntity {
     this.#status = props.status;
     this.#odometer = props.odometer;
     this.#startedAt = props.startedAt;
+    this.#okCount = props.okCount;
+    this.#observedCount = props.observedCount;
+    this.#failedCount = props.failedCount;
   }
 
   get id(): string {
@@ -53,5 +63,17 @@ export class VehicleInspectionSummary implements BaseEntity {
 
   get startedAt(): string {
     return this.#startedAt;
+  }
+
+  get okCount(): number {
+    return this.#okCount;
+  }
+
+  get observedCount(): number {
+    return this.#observedCount;
+  }
+
+  get failedCount(): number {
+    return this.#failedCount;
   }
 }

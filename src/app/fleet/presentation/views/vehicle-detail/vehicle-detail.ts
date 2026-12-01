@@ -81,7 +81,15 @@ export class VehicleDetail {
   );
 
   protected readonly assignmentColumns = ['driver', 'assignedFrom', 'assignedTo', 'state'];
-  protected readonly inspectionColumns = ['startedAt', 'status', 'odometer', 'driver'];
+  protected readonly inspectionColumns = [
+    'startedAt',
+    'status',
+    'odometer',
+    'driver',
+    'okCount',
+    'observedCount',
+    'failedCount',
+  ];
 
   constructor() {
     effect(() => {

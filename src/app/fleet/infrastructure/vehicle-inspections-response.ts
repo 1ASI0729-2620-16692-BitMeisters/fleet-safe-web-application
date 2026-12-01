@@ -9,6 +9,9 @@ export interface VehicleInspectionResource extends BaseResource {
   status: string;
   odometer: number;
   startedAt: string;
+  okCount: number;
+  observedCount: number;
+  failedCount: number;
 }
 
 export interface VehicleInspectionsResponse extends BaseResponse {

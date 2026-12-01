@@ -18,6 +18,9 @@ export class VehicleInspectionSummaryAssembler implements BaseAssembler<
       status: resource.status,
       odometer: resource.odometer,
       startedAt: resource.startedAt,
+      okCount: resource.okCount ?? 0,
+      observedCount: resource.observedCount ?? 0,
+      failedCount: resource.failedCount ?? 0,
     });
   }
 
@@ -29,6 +32,9 @@ export class VehicleInspectionSummaryAssembler implements BaseAssembler<
       status: entity.status,
       odometer: entity.odometer,
       startedAt: entity.startedAt,
+      okCount: entity.okCount,
+      observedCount: entity.observedCount,
+      failedCount: entity.failedCount,
     };
   }
 
