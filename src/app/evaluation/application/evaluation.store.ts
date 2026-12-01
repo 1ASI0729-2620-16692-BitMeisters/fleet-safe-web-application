@@ -1,5 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { forkJoin, retry } from 'rxjs';
+import { LiftBlockCommand } from '../domain/model/lift-block.command';
 import { OperationalStatus } from '../domain/model/operational-status.enum';
 import { VehicleCondition } from '../domain/model/vehicle-condition.entity';
 import { EvaluationApi } from '../infrastructure/evaluation-api';
@@ -38,6 +40,13 @@ export class EvaluationStore {
   private readonly errorSignal = signal<boolean>(false);
   readonly error = this.errorSignal.asReadonly();
 
+  private readonly liftingSignal = signal<boolean>(false);
+  readonly lifting = this.liftingSignal.asReadonly();
+
+  private readonly liftErrorSignal = signal<string | null>(null);
+  /** Translation key of the reason the last block could not be lifted. */
+  readonly liftError = this.liftErrorSignal.asReadonly();
+
   load = (): void => {
     this.loadingSignal.set(true);
     this.errorSignal.set(false);
@@ -59,4 +68,43 @@ export class EvaluationStore {
   };
 
   filterByStatus = (filter: StatusFilter): void => this.statusFilterSignal.set(filter);
+
+  clearLiftError = (): void => this.liftErrorSignal.set(null);
+
+  /**
+   * Lets a vehicle that is not enabled operate again.
+   *
+   * @param command - Vehicle and the reason that is recorded with the exception.
+   * @param done - Called only when the block was lifted.
+   */
+  liftBlock = (command: LiftBlockCommand, done?: () => void): void => {
+    if (this.liftingSignal()) return;
+    this.liftingSignal.set(true);
+    this.liftErrorSignal.set(null);
+    this.evaluationApi.liftBlock(command).subscribe({
+      next: (authorization) => {
+        this.conditionsSignal.update((conditions) =>
+          conditions.map((condition) =>
+            condition.vehicleId === authorization.vehicleId
+              ? condition.withAuthorization(authorization)
+              : condition,
+          ),
+        );
+        this.liftingSignal.set(false);
+        done?.();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.liftingSignal.set(false);
+        this.liftErrorSignal.set(this.liftErrorKey(error.status));
+        // The vehicle is no longer blocked, so the board is showing old data.
+        if (error.status === 404 || error.status === 409) this.load();
+      },
+    });
+  };
+
+  private liftErrorKey(status: number): string {
+    if (status === 404 || status === 409) return 'evaluation.liftBlock.errors.outdated';
+    if (status === 403) return 'evaluation.liftBlock.errors.notAllowed';
+    return 'evaluation.liftBlock.errors.saveFailed';
+  }
 }

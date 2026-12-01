@@ -1,5 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { EvaluatedVehicle } from '../domain/model/evaluated-vehicle.entity';
 import { OperationalAuthorization } from '../domain/model/operational-authorization.entity';
 import { OperationalStatus } from '../domain/model/operational-status.enum';
@@ -21,7 +22,16 @@ const blocked = new OperationalAuthorization({
 });
 
 describe('EvaluationStore', () => {
-  const api = { getVehicles: vi.fn(), getCurrentAuthorizations: vi.fn() };
+  const api = { getVehicles: vi.fn(), getCurrentAuthorizations: vi.fn(), liftBlock: vi.fn() };
+  const command = { vehicleId: 'vehicle-2', reason: 'Brake light repaired' };
+  const lifted = new OperationalAuthorization({
+    id: 'authorization-2',
+    vehicleId: 'vehicle-2',
+    status: OperationalStatus.ENABLED,
+    isOverride: true,
+    overrideReason: command.reason,
+    authorizedAt: new Date('2026-11-08T10:00:00Z'),
+  });
 
   function createStore(): EvaluationStore {
     TestBed.configureTestingModule({ providers: [{ provide: EvaluationApi, useValue: api }] });
@@ -29,6 +39,7 @@ describe('EvaluationStore', () => {
   }
 
   beforeEach(() => {
+    vi.resetAllMocks();
     api.getVehicles.mockReturnValue(of(vehicles));
     api.getCurrentAuthorizations.mockReturnValue(of([blocked]));
   });
@@ -62,5 +73,54 @@ describe('EvaluationStore', () => {
 
     expect(store.error()).toBe(true);
     expect(store.loading()).toBe(false);
+  });
+
+  it('shows the vehicle as enabled once its block is lifted', () => {
+    api.liftBlock.mockReturnValue(of(lifted));
+    const store = createStore();
+    store.load();
+    const done = vi.fn();
+
+    store.liftBlock(command, done);
+
+    expect(api.liftBlock).toHaveBeenCalledWith(command);
+    expect(store.counts()[OperationalStatus.NOT_ENABLED]).toBe(0);
+    expect(store.counts()[OperationalStatus.ENABLED]).toBe(1);
+    expect(done).toHaveBeenCalled();
+    expect(store.lifting()).toBe(false);
+  });
+
+  it('reloads the board when the vehicle is no longer blocked', () => {
+    api.liftBlock.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+    const store = createStore();
+    store.load();
+    const done = vi.fn();
+
+    store.liftBlock(command, done);
+
+    expect(store.liftError()).toBe('evaluation.liftBlock.errors.outdated');
+    expect(api.getCurrentAuthorizations).toHaveBeenCalledTimes(2);
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it('keeps the vehicle blocked when the request fails', () => {
+    api.liftBlock.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+    const store = createStore();
+    store.load();
+
+    store.liftBlock(command);
+
+    expect(store.liftError()).toBe('evaluation.liftBlock.errors.saveFailed');
+    expect(store.counts()[OperationalStatus.NOT_ENABLED]).toBe(1);
+  });
+
+  it('sends the request once while it is still being saved', () => {
+    api.liftBlock.mockReturnValue(new Subject<OperationalAuthorization>());
+    const store = createStore();
+
+    store.liftBlock(command);
+    store.liftBlock(command);
+
+    expect(api.liftBlock).toHaveBeenCalledTimes(1);
   });
 });
