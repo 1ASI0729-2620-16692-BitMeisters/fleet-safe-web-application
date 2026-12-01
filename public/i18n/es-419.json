@@ -847,6 +847,21 @@
     "evaluatedAt": "Última evaluación",
     "state": "Estado",
     "override": "Bloqueo levantado",
+    "actions": "Acciones",
+    "liftBlock": {
+      "button": "Levantar bloqueo",
+      "title": "Levantar bloqueo de {{plate}}",
+      "warning": "Es una excepción: el vehículo volverá a estar habilitado y quedará registrado tu usuario junto con el motivo.",
+      "reason": "Motivo",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar",
+      "saving": "Guardando…",
+      "errors": {
+        "outdated": "El estado del vehículo cambió mientras tanto. Se actualizó la lista; revísala.",
+        "notAllowed": "Solo un supervisor de flota o un administrador puede hacer esto.",
+        "saveFailed": "No se pudo levantar el bloqueo. Revisa tu conexión e inténtalo de nuevo."
+      }
+    },
     "loading": "Cargando el estado de los vehículos…",
     "empty": "No hay vehículos con este estado.",
     "error": "No se pudo cargar el estado de los vehículos.",

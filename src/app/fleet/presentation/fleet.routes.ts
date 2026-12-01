@@ -1,4 +1,6 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Routes } from '@angular/router';
+import { FleetStore } from '../application/fleet.store';
 
 const fleetList = () => import('./views/fleet-list/fleet-list').then((m) => m.FleetList);
 
@@ -16,13 +18,18 @@ const driverForm = () => import('./views/driver-form/driver-form').then((m) => m
 const vehicleAssignment = () =>
   import('./views/vehicle-assignment/vehicle-assignment').then((m) => m.VehicleAssignment);
 
+const refreshFleetData: CanActivateFn = () => {
+  inject(FleetStore).refresh();
+  return true;
+};
+
 /**
- * Route tree for Fleet Management views.
+ * Views of Fleet Management.
  *
  * Route order matters: 'vehicles/new' must precede 'vehicles/:id' so that it is not captured as
  * a vehicle identifier. The overview inherits the title of the parent route.
  */
-export const fleetRoutes: Routes = [
+const views: Routes = [
   { path: '', loadComponent: fleetList },
   { path: 'vehicles', loadComponent: vehicleList, title: 'fleet.titles.vehicles' },
   { path: 'vehicles/new', loadComponent: vehicleForm, title: 'fleet.titles.newVehicle' },
@@ -32,3 +39,9 @@ export const fleetRoutes: Routes = [
   { path: 'drivers/new', loadComponent: driverForm, title: 'fleet.titles.newDriver' },
   { path: 'assignments', loadComponent: vehicleAssignment, title: 'fleet.titles.assignments' },
 ];
+
+/** Route tree for Fleet Management: opening any view brings its data up to date. */
+export const fleetRoutes: Routes = views.map((view) => ({
+  ...view,
+  canActivate: [refreshFleetData],
+}));

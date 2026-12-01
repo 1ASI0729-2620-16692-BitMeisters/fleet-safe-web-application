@@ -1,0 +1,7 @@
+.reason {
+  width: 100%;
+}
+
+.error {
+  color: var(--fs-danger);
+}

@@ -176,6 +176,14 @@ export class FleetStore {
     this.load();
   }
 
+  /**
+   * Loads the data again, unless it is already on its way. Other bounded contexts change the
+   * status of a vehicle, so what was loaded earlier may be out of date.
+   */
+  refresh = (): void => {
+    if (!this.loadingSignal()) this.load();
+  };
+
   getVehicleById = (id: string): Signal<Vehicle | undefined> =>
     computed(() => this.vehiclesById().get(id));
 

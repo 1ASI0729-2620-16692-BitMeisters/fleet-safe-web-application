@@ -19,6 +19,11 @@ export class VehicleCondition {
     return vehicles.map((vehicle) => new VehicleCondition(vehicle, current.get(vehicle.id) ?? null));
   }
 
+  /** The same vehicle under a newer authorization. */
+  withAuthorization(authorization: OperationalAuthorization): VehicleCondition {
+    return new VehicleCondition(this.#vehicle, authorization);
+  }
+
   get vehicleId(): string {
     return this.#vehicle.id;
   }

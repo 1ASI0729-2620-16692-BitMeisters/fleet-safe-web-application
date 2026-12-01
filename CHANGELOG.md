@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- A supervisor or an administrator lifts the block of a vehicle that is not enabled from the vehicle status board, giving a reason.
 - A supervisor or an administrator registers the license of a user account as a driver of the company.
 - The administrator sees the subscription of the company, with its plan, vehicles, monthly total and renewal date, and can cancel it.
 - The administrator compares the plans for the number of vehicles of the company and subscribes it to Free or Premium; Enterprise links to the sales contact page of the landing page.
@@ -15,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Drivers and vehicle assignments are served by the platform backend instead of the mock api. A vehicle is handed to a driver by sending both identifiers, and an assignment is ended through the backend, which sets its dates.
 - When the backend refuses an assignment because the data changed in the meantime, the lists are loaded again.
+
+### Fixed
+- Fleet Management loads its data again when one of its screens is opened, so a change in the status of a vehicle shows without reloading the page.
 
 ## [0.6.1] - 2026-11-12
 
