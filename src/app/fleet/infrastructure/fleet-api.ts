@@ -11,6 +11,7 @@ import { Driver } from '../domain/model/driver.entity';
 import { AssignVehicleCommand } from '../domain/model/assign-vehicle.command';
 import { RegisterDriverCommand } from '../domain/model/register-driver.command';
 import { VehicleAssignment } from '../domain/model/vehicle-assignment.entity';
+import { InspectionRange } from '../domain/model/inspection-period';
 import { VehicleInspectionSummary } from '../domain/model/vehicle-inspection-summary.entity';
 
 import { CompaniesApiEndpoint } from './companies-api-endpoint';
@@ -77,8 +78,11 @@ export class FleetApi extends BaseApi {
     return this.assignmentsEndpoint.close(assignmentId);
   }
 
-  getVehicleInspections(vehicleId: string): Observable<VehicleInspectionSummary[]> {
-    return this.vehicleInspectionsEndpoint.getByVehicleId(vehicleId);
+  getVehicleInspections(
+    vehicleId: string,
+    range: InspectionRange = {},
+  ): Observable<VehicleInspectionSummary[]> {
+    return this.vehicleInspectionsEndpoint.getByVehicleId(vehicleId, range);
   }
 
   deleteVehicle(id: string): Observable<void> {

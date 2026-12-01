@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { BaseApiEndpoint } from '../../shared/infrastructure/base-api-endpoint';
+import { InspectionRange } from '../domain/model/inspection-period';
 import { VehicleInspectionSummary } from '../domain/model/vehicle-inspection-summary.entity';
 import { VehicleInspectionSummaryAssembler } from './vehicle-inspection-summary-assembler';
 import {
@@ -34,9 +35,15 @@ export class VehicleInspectionsApiEndpoint extends BaseApiEndpoint<
    * Gets the inspections performed on a vehicle.
    *
    * @param vehicleId - Identifier of the vehicle.
+   * @param range - Moments that narrow the inspections by the time they started, both included.
    */
-  getByVehicleId(vehicleId: string): Observable<VehicleInspectionSummary[]> {
-    const params = new HttpParams().set('vehicleId', vehicleId);
+  getByVehicleId(
+    vehicleId: string,
+    range: InspectionRange = {},
+  ): Observable<VehicleInspectionSummary[]> {
+    let params = new HttpParams().set('vehicleId', vehicleId);
+    if (range.from) params = params.set('from', range.from);
+    if (range.to) params = params.set('to', range.to);
 
     return this.http
       .get<VehicleInspectionsResponse | VehicleInspectionResource[]>(this.endpointUrl, { params })

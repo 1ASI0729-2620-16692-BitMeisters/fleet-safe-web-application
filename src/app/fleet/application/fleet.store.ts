@@ -11,6 +11,11 @@ import { Company } from '../domain/model/company.entity';
 import { Driver } from '../domain/model/driver.entity';
 import { EndVehicleAssignmentCommand } from '../domain/model/end-vehicle-assignment.command';
 import { Fleet } from '../domain/model/fleet.entity';
+import {
+  InspectionPeriod,
+  inspectionRangeOf,
+  NO_INSPECTION_PERIOD,
+} from '../domain/model/inspection-period';
 import { RegisterDriverCommand } from '../domain/model/register-driver.command';
 import { RegisterVehicleCommand } from '../domain/model/register-vehicle.command';
 import { UpdateVehicleCommand } from '../domain/model/update-vehicle.command';
@@ -228,13 +233,18 @@ export class FleetStore {
   /**
    * Loads the inspections performed on a vehicle, newest first.
    * @param vehicleId - Identifier of the vehicle.
+   * @param period - Local days that narrow the inspections by the time they started. All of them
+   * when it is not given.
    */
-  loadVehicleInspections = (vehicleId: string): void => {
+  loadVehicleInspections = (
+    vehicleId: string,
+    period: InspectionPeriod = NO_INSPECTION_PERIOD,
+  ): void => {
     this.inspectionsLoadingSignal.set(true);
     this.inspectionsErrorSignal.set(null);
 
     this.fleetApi
-      .getVehicleInspections(vehicleId)
+      .getVehicleInspections(vehicleId, inspectionRangeOf(period))
       .pipe(retry(2))
       .subscribe({
         next: (summaries) => {
