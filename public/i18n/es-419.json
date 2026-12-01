@@ -554,7 +554,8 @@
       "vehicleDetail": "Detalle del vehículo",
       "drivers": "Conductores",
       "assignments": "Asignaciones de vehículos",
-      "newDriver": "Registrar conductor"
+      "newDriver": "Registrar conductor",
+      "inspectionDetail": "Detalle de la inspección"
     },
     "states": {
       "loading": "Cargando…",
@@ -605,7 +606,20 @@
       "inspectionDate": "Iniciada",
       "inspectionStatus": "Estado de la inspección",
       "odometer": "Odómetro",
-      "assign": "Asignar a un conductor"
+      "assign": "Asignar a un conductor",
+      "inspectionFilter": "Filtrar por fechas",
+      "inspectionFilterFrom": "Desde",
+      "inspectionFilterTo": "Hasta",
+      "inspectionFilterApply": "Filtrar",
+      "inspectionFilterClear": "Limpiar",
+      "inspectionPeriodInvalid": "La fecha de inicio no puede ser posterior a la fecha de fin.",
+      "noInspectionsInPeriod": "No hay inspecciones en este periodo.",
+      "inspectionCompliant": "Conformes",
+      "inspectionObserved": "Observados",
+      "inspectionFailed": "En falla",
+      "inspectionEvaluation": "Resultado",
+      "inspectionNotEvaluated": "Sin evaluar",
+      "inspectionOpen": "Ver detalle"
     },
     "validation": {
       "required": "Este campo es obligatorio.",
@@ -666,6 +680,18 @@
       "IN_PROGRESS": "En curso",
       "COMPLETED": "Completada"
     },
+    "inspectionResult": {
+      "OK": "Conforme",
+      "OBSERVED": "Observado",
+      "FAIL": "En falla"
+    },
+    "inspectionDetail": {
+      "back": "Volver al vehículo",
+      "completed": "Completada",
+      "items": "Ítems revisados",
+      "noItems": "Esta inspección todavía no tiene resultados.",
+      "photoOf": "Foto de {{item}}"
+    },
     "vehicleTypes": {
       "THIN": "Liviano",
       "MEDIUM": "Mediano",
@@ -698,6 +724,7 @@
     "errors": {
       "loadFailed": "No se pudo cargar la Gestión de Flota. Revisa tu conexión e inténtalo de nuevo.",
       "inspectionsFailed": "No se pudo cargar el historial de inspecciones.",
+      "inspectionDetailFailed": "No se pudo cargar la inspección.",
       "saveFailed": "No se pudo completar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
       "invalidVehicle": "Completa todos los campos con valores válidos.",
       "plateTaken": "La placa ya está registrada.",
