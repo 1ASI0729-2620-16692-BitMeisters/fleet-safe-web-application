@@ -847,6 +847,21 @@
     "evaluatedAt": "Last evaluation",
     "state": "Status",
     "override": "Block lifted",
+    "actions": "Actions",
+    "liftBlock": {
+      "button": "Lift block",
+      "title": "Lift the block of {{plate}}",
+      "warning": "This is an exception: the vehicle will be enabled again, and your user will be recorded with the reason.",
+      "reason": "Reason",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "saving": "Saving…",
+      "errors": {
+        "outdated": "The status of the vehicle changed in the meantime. The list was refreshed; review it.",
+        "notAllowed": "Only a fleet supervisor or an administrator can do this.",
+        "saveFailed": "The block could not be lifted. Check your connection and try again."
+      }
+    },
     "loading": "Loading the status of the vehicles…",
     "empty": "No vehicles with this status.",
     "error": "The status of the vehicles could not be loaded.",
