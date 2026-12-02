@@ -23,6 +23,8 @@ export const environment = {
   backendReevaluationsEndpointPath: '/reevaluations',
   backendPlansEndpointPath: '/plans',
   backendSubscriptionsEndpointPath: '/subscriptions',
+  backendSubscriptionPaymentsEndpointPath: '/subscription-payments',
+  stripePublishableKey: 'pk_test_51UiEjN2NhqRtYp2WXmhtmVIjKuZHMgeG8pEMu3WqzJf2g9finDv1bBkjHBFq4vb6cLAP32N5H8ChOHqO5wJenT3A003mpk4O4E',
   platformProviderVehicleAssignmentEndpointPath: '/drivers/me/vehicle-assignment',
   platformProviderVehiclesEndpointPath: '/vehicles',
 };
