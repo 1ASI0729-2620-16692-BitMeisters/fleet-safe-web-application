@@ -5,6 +5,7 @@ import { PlanCode } from '../domain/model/plan-code.enum';
 import { Plan } from '../domain/model/plan.entity';
 import { SubscriptionStatus } from '../domain/model/subscription-status.enum';
 import { Subscription } from '../domain/model/subscription.entity';
+import { SubscriptionPayment } from '../domain/model/subscription-payment.entity';
 import { SubscriptionsApi } from '../infrastructure/subscriptions-api';
 import { SubscriptionsStore } from './subscriptions.store';
 
@@ -26,8 +27,23 @@ const premium = new Subscription({
   cancelledAt: null,
 });
 
+const payment = new SubscriptionPayment({
+  id: 'pi_test_1',
+  clientSecret: 'pi_test_1_secret_abc',
+  planCode: PlanCode.PREMIUM,
+  vehicles: 15,
+  amount: 225,
+  currency: 'PEN',
+});
+
 describe('SubscriptionsStore', () => {
-  const api = { getPlans: vi.fn(), getCurrentSubscription: vi.fn(), subscribe: vi.fn(), cancelSubscription: vi.fn() };
+  const api = {
+    getPlans: vi.fn(),
+    getCurrentSubscription: vi.fn(),
+    subscribe: vi.fn(),
+    cancelSubscription: vi.fn(),
+    createPayment: vi.fn(),
+  };
 
   function createStore(): SubscriptionsStore {
     TestBed.configureTestingModule({ providers: [{ provide: SubscriptionsApi, useValue: api }] });
@@ -108,5 +124,79 @@ describe('SubscriptionsStore', () => {
     expect(api.cancelSubscription).toHaveBeenCalledWith('subscription-1');
     expect(store.current()).toBeNull();
     expect(done).toHaveBeenCalledWith(null);
+  });
+
+  it('starts the payment of a paid plan so it can be confirmed', () => {
+    api.createPayment.mockReturnValue(of(payment));
+    const store = createStore();
+    const done = vi.fn();
+
+    store.startPayment({ planCode: PlanCode.PREMIUM, vehicles: 15 }, done);
+
+    expect(api.createPayment).toHaveBeenCalledWith({ planCode: PlanCode.PREMIUM, vehicles: 15 });
+    expect(store.payment()?.clientSecret).toBe('pi_test_1_secret_abc');
+    expect(store.saving()).toBe(false);
+    expect(done).toHaveBeenCalledWith(null);
+  });
+
+  it('keeps the payment already started for the same plan and vehicles', () => {
+    api.createPayment.mockReturnValue(of(payment));
+    const store = createStore();
+    store.startPayment({ planCode: PlanCode.PREMIUM, vehicles: 15 }, vi.fn());
+    const done = vi.fn();
+
+    store.startPayment({ planCode: PlanCode.PREMIUM, vehicles: 15 }, done);
+
+    expect(api.createPayment).toHaveBeenCalledTimes(1);
+    expect(done).toHaveBeenCalledWith(null);
+  });
+
+  it('starts a new payment when the vehicles change', () => {
+    api.createPayment.mockReturnValue(of(payment));
+    const store = createStore();
+    store.startPayment({ planCode: PlanCode.PREMIUM, vehicles: 15 }, vi.fn());
+
+    store.startPayment({ planCode: PlanCode.PREMIUM, vehicles: 20 }, vi.fn());
+
+    expect(api.createPayment).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the reason the backend gives when payments are unavailable', () => {
+    api.createPayment.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 503, error: { detail: 'Los pagos no están disponibles.' } })),
+    );
+    const store = createStore();
+    const done = vi.fn();
+
+    store.startPayment({ planCode: PlanCode.PREMIUM, vehicles: 15 }, done);
+
+    expect(done).toHaveBeenCalledWith('Los pagos no están disponibles.');
+    expect(store.payment()).toBeNull();
+    expect(store.saving()).toBe(false);
+  });
+
+  it('subscribes with the payment that succeeded and forgets it', () => {
+    api.createPayment.mockReturnValue(of(payment));
+    api.subscribe.mockReturnValue(of(premium));
+    const store = createStore();
+    store.startPayment({ planCode: PlanCode.PREMIUM, vehicles: 15 }, vi.fn());
+    const done = vi.fn();
+
+    store.subscribe({ planCode: PlanCode.PREMIUM, vehicles: 15, paymentId: 'pi_test_1' }, done);
+
+    expect(api.subscribe).toHaveBeenCalledWith({ planCode: PlanCode.PREMIUM, vehicles: 15, paymentId: 'pi_test_1' });
+    expect(store.current()).toBe(premium);
+    expect(store.payment()).toBeNull();
+    expect(done).toHaveBeenCalledWith(null);
+  });
+
+  it('forgets the payment started when the choice is dropped', () => {
+    api.createPayment.mockReturnValue(of(payment));
+    const store = createStore();
+    store.startPayment({ planCode: PlanCode.PREMIUM, vehicles: 15 }, vi.fn());
+
+    store.clearPayment();
+
+    expect(store.payment()).toBeNull();
   });
 });

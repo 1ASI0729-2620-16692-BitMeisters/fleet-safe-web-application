@@ -889,6 +889,21 @@
         "saveFailed": "The block could not be lifted. Check your connection and try again."
       }
     },
+    "reevaluate": {
+      "title": "Reevaluate the vehicle",
+      "description": "Once the corrective action or the repair is completed, recalculate the status of the vehicle.",
+      "button": "Reevaluate",
+      "saving": "Reevaluating…",
+      "newStatus": "New status of the vehicle",
+      "stillNot": {
+        "NOT_ENABLED": "The vehicle is still not enabled: the evaluation still finds conditions that block its operation.",
+        "OBSERVED": "The vehicle can operate, but the evaluation still finds conditions to watch."
+        },
+      "errors": {
+        "notAllowed": "Only a fleet supervisor or an administrator can do this.",
+        "failed": "The vehicle could not be reevaluated. Check your connection and try again."
+        }
+      },
     "loading": "Loading the status of the vehicles…",
     "empty": "No vehicles with this status.",
     "error": "The status of the vehicles could not be loaded.",
@@ -973,6 +988,16 @@
         "name": "Enterprise",
         "description": "A complete solution for large freight organizations."
       }
+    },
+    "payment": {
+      "title": "Payment",
+      "testMode": "Test mode: use the card 4242 4242 4242 4242, any future date and any CVC. No real money is charged.",
+      "start": "Continue to payment",
+      "pay": "Pay and subscribe",
+      "paying": "Processing the payment…",
+      "preparing": "Preparing the payment form",
+      "unavailable": "The payment form could not be shown. Try again later.",
+      "notConfirmed": "The payment was not completed. Check the card details and try again."
     },
     "notifications": {
       "subscribed": "Your company is now subscribed.",

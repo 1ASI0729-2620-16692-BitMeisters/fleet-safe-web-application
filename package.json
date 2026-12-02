@@ -1,6 +1,6 @@
 {
   "name": "frontend-web-application",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -23,6 +23,7 @@
     "@angular/router": "^22.2.0",
     "@ngx-translate/core": "^18.0.0",
     "@ngx-translate/http-loader": "^18.0.0",
+    "@stripe/stripe-js": "^10.5.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

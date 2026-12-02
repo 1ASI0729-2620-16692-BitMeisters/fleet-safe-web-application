@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  version: '0.7.0',
+  version: '0.8.0',
   landingPageUrl: 'https://1asi0729-2620-16692-bitmeisters.github.io/fleet-safe-website',
   platformProviderApiBaseUrl: 'http://localhost:4010',
   backendApiBaseUrl: 'http://localhost:4010',
@@ -20,8 +20,11 @@ export const environment = {
   backendOperationalStatusesEndpointPath: '/operational-statuses',
   backendEvaluationsEndpointPath: '/evaluations',
   backendBlockLiftsEndpointPath: '/block-lifts',
+  backendReevaluationsEndpointPath: '/reevaluations',
   backendPlansEndpointPath: '/plans',
   backendSubscriptionsEndpointPath: '/subscriptions',
+  backendSubscriptionPaymentsEndpointPath: '/subscription-payments',
+  stripePublishableKey: 'pk_test_51UiEjN2NhqRtYp2WXmhtmVIjKuZHMgeG8pEMu3WqzJf2g9finDv1bBkjHBFq4vb6cLAP32N5H8ChOHqO5wJenT3A003mpk4O4E',
   platformProviderVehicleAssignmentEndpointPath: '/drivers/me/vehicle-assignment',
   platformProviderVehiclesEndpointPath: '/vehicles',
 };
