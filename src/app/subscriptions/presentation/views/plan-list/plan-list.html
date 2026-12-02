@@ -132,11 +132,42 @@
         @if (store.current()) {
           <p class="muted">{{ 'subscriptions.plans.replacesCurrent' | translate }}</p>
         }
+        @if (selectedIsPaid() && store.payment()) {
+          <div class="payment">
+            <h3>{{ 'subscriptions.payment.title' | translate }}</h3>
+            <p class="muted">{{ 'subscriptions.payment.testMode' | translate }}</p>
+            <div #paymentHost class="payment-form"></div>
+            @if (!paymentReady()) {
+              <div class="state" role="status" aria-live="polite">
+                <mat-progress-spinner
+                  mode="indeterminate"
+                  diameter="32"
+                  [attr.aria-label]="'subscriptions.payment.preparing' | translate" />
+              </div>
+            }
+          </div>
+        }
         <div class="actions">
-          <button mat-flat-button type="button" [disabled]="store.saving()" (click)="confirm()">
-            {{ 'subscriptions.plans.confirm' | translate }}
-          </button>
-          <button mat-button type="button" [disabled]="store.saving()" (click)="selected.set(null)">
+          @if (!selectedIsPaid()) {
+            <button mat-flat-button type="button" [disabled]="store.saving()" (click)="confirm()">
+              {{ 'subscriptions.plans.confirm' | translate }}
+            </button>
+          } @else if (!store.payment()) {
+            <button mat-flat-button type="button" [disabled]="store.saving()" (click)="startPayment()">
+              <mat-icon>credit_card</mat-icon>
+              {{ 'subscriptions.payment.start' | translate }}
+            </button>
+          } @else {
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="!paymentReady() || paying() || store.saving()"
+              (click)="pay()">
+              <mat-icon>lock</mat-icon>
+              {{ (paying() ? 'subscriptions.payment.paying' : 'subscriptions.payment.pay') | translate }}
+            </button>
+          }
+          <button mat-button type="button" [disabled]="store.saving() || paying()" (click)="cancelChoice()">
             {{ 'subscriptions.plans.cancelChoice' | translate }}
           </button>
         </div>

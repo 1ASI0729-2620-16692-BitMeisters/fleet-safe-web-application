@@ -22,6 +22,7 @@ export interface SubscriptionResource extends BaseResource {
 export interface SubscribeRequest {
   planCode: string;
   vehicles: number;
+  paymentId?: string;
 }
 
 /**

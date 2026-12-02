@@ -989,6 +989,16 @@
         "description": "Una solución completa para grandes organizaciones de carga."
       }
     },
+    "payment": {
+      "title": "Pago",
+      "testMode": "Modo de prueba: usa la tarjeta 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC. No se cobra dinero real.",
+      "start": "Continuar al pago",
+      "pay": "Pagar y suscribirse",
+      "paying": "Procesando el pago…",
+      "preparing": "Preparando el formulario de pago",
+      "unavailable": "No se pudo mostrar el formulario de pago. Inténtalo de nuevo más tarde.",
+      "notConfirmed": "El pago no se completó. Revisa los datos de la tarjeta e inténtalo de nuevo."
+    },
     "notifications": {
       "subscribed": "Tu empresa ya está suscrita.",
       "cancelled": "La suscripción fue cancelada."
