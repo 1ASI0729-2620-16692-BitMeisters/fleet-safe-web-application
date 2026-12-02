@@ -287,16 +287,24 @@ export class FleetStore {
     this.inspectionsRequests.set(vehicleId, request);
   };
 
+  /** Request of the inspection detail that is still on its way. */
+  private inspectionDetailRequest?: Subscription;
+
   /**
    * Loads an inspection of the history with its results, observations and photos.
    * @param inspectionId - Identifier of the inspection.
+   *
+   * @remarks
+   * A new request cancels the previous one, so a late answer for an inspection that is no longer
+   * open never replaces the one being shown.
    */
   loadInspectionDetail = (inspectionId: string): void => {
+    this.inspectionDetailRequest?.unsubscribe();
     this.inspectionDetailSignal.set(null);
     this.inspectionDetailLoadingSignal.set(true);
     this.inspectionDetailErrorSignal.set(null);
 
-    this.fleetApi
+    this.inspectionDetailRequest = this.fleetApi
       .getInspectionDetail(inspectionId)
       .pipe(retry(2))
       .subscribe({
