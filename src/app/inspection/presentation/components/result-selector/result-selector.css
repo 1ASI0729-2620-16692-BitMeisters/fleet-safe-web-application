@@ -33,7 +33,7 @@
 }
 
 .selector[data-selected='OBSERVED'] .indicator {
-  background: #b45309;
+  background: var(--fs-warning);
 }
 
 .selector[data-selected='FAIL'] .indicator {
@@ -70,7 +70,7 @@
 }
 
 .option.selected {
-  color: #ffffff;
+  color: var(--fs-white);
 }
 
 .option:focus-visible {

@@ -36,7 +36,7 @@
           </div>
           <mat-card-title class="plate">{{ vehicle.plate }}</mat-card-title>
           <mat-card-subtitle>
-            {{ vehicle.brand }} {{ vehicle.model }} · {{ vehicle.type }}
+            {{ vehicle.brand }} {{ vehicle.model }} · {{ 'fleet.vehicleTypes.' + vehicle.type | translate }}
           </mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
@@ -50,46 +50,73 @@
         </mat-card-content>
       </mat-card>
 
-      <form class="start" [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="start-title">
+      @if (store.ongoingInspection(); as ongoing) {
         <mat-card appearance="filled" class="before">
           <mat-card-header>
-            <mat-icon mat-card-avatar class="before-icon" aria-hidden="true">fact_check</mat-icon>
-            <mat-card-title id="start-title">{{
-              'inspection.start.title' | translate
-            }}</mat-card-title>
+            <mat-icon mat-card-avatar class="before-icon" aria-hidden="true">pending_actions</mat-icon>
+            <mat-card-title>{{ 'inspection.ongoing.title' | translate }}</mat-card-title>
           </mat-card-header>
           <mat-card-content>
-            <p>{{ 'inspection.start.description' | translate }}</p>
-
-            <mat-form-field appearance="outline" class="odometer">
-              <mat-label>{{ 'inspection.start.odometer' | translate }}</mat-label>
-              <mat-icon matPrefix aria-hidden="true">speed</mat-icon>
-              <input matInput type="number" inputmode="numeric" formControlName="odometer" />
-              <span matTextSuffix>km</span>
-              <mat-hint>{{ 'inspection.start.odometerHint' | translate }}</mat-hint>
-              @if (form.controls.odometer.hasError('required')) {
-                <mat-error>{{ 'inspection.start.odometerRequired' | translate }}</mat-error>
-              } @else if (form.controls.odometer.hasError('min')) {
-                <mat-error>{{ 'inspection.start.odometerMin' | translate }}</mat-error>
-              }
-            </mat-form-field>
+            <p>
+              {{
+                'inspection.ongoing.details'
+                  | translate
+                    : {
+                        date: (ongoing.startedAt | date: 'dd/MM/yyyy HH:mm'),
+                        odometer: ongoing.odometer,
+                        answered: ongoing.results.length
+                      }
+              }}
+            </p>
           </mat-card-content>
         </mat-card>
 
-        @if (store.assignedVehicle() && store.error(); as message) {
-          <p class="start-error" role="alert">
-            <mat-icon aria-hidden="true">error</mat-icon>
-            {{ message }}
-          </p>
-        }
-
-        <button mat-flat-button type="submit" class="submit" [disabled]="store.loading()">
-          <mat-icon>{{ store.loading() ? 'hourglass_top' : 'play_arrow' }}</mat-icon>
-          {{
-            (store.loading() ? 'inspection.start.starting' : 'inspection.start.submit') | translate
-          }}
+        <button mat-flat-button type="button" class="submit" (click)="resume(ongoing)">
+          <mat-icon>play_arrow</mat-icon>
+          {{ 'inspection.ongoing.resume' | translate }}
         </button>
-      </form>
+      } @else {
+        <form class="start" [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="start-title">
+          <mat-card appearance="filled" class="before">
+            <mat-card-header>
+              <mat-icon mat-card-avatar class="before-icon" aria-hidden="true">fact_check</mat-icon>
+              <mat-card-title id="start-title">{{
+                'inspection.start.title' | translate
+              }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ 'inspection.start.description' | translate }}</p>
+
+              <mat-form-field appearance="outline" class="odometer">
+                <mat-label>{{ 'inspection.start.odometer' | translate }}</mat-label>
+                <mat-icon matPrefix aria-hidden="true">speed</mat-icon>
+                <input matInput type="number" inputmode="numeric" formControlName="odometer" />
+                <span matTextSuffix>km</span>
+                <mat-hint>{{ 'inspection.start.odometerHint' | translate }}</mat-hint>
+                @if (form.controls.odometer.hasError('required')) {
+                  <mat-error>{{ 'inspection.start.odometerRequired' | translate }}</mat-error>
+                } @else if (form.controls.odometer.hasError('min')) {
+                  <mat-error>{{ 'inspection.start.odometerMin' | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </mat-card-content>
+          </mat-card>
+
+          @if (store.assignedVehicle() && store.error(); as message) {
+            <p class="start-error" role="alert">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              {{ message | translate }}
+            </p>
+          }
+
+          <button mat-flat-button type="submit" class="submit" [disabled]="store.loading()">
+            <mat-icon>{{ store.loading() ? 'hourglass_top' : 'play_arrow' }}</mat-icon>
+            {{
+              (store.loading() ? 'inspection.start.starting' : 'inspection.start.submit') | translate
+            }}
+          </button>
+        </form>
+      }
     }
   }
 </section>

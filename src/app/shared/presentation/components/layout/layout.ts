@@ -54,12 +54,15 @@ export class Layout {
    */
   private readonly iamStore = inject(IamStore);
 
-  private readonly allOptions = signal<{ link: string; label: string; icon: string; category: string; roles?: Role[] }[]>([
+  private readonly allOptions = signal<
+    { link: string; label: string; icon: string; category: string; roles?: Role[] }[]
+  >([
     {
       link: '/home',
       label: 'layout.dashboard',
       icon: 'dashboard',
       category: 'core',
+      roles: [Role.ADMINISTRATOR, Role.FLEET_SUPERVISOR],
     },
     {
       link: '/incidents',
@@ -72,6 +75,7 @@ export class Layout {
       label: 'layout.preOperationalInspection',
       icon: 'checklist',
       category: 'support',
+      roles: [Role.DRIVER],
     },
     {
       link: '/evaluation',
@@ -85,17 +89,26 @@ export class Layout {
       label: 'layout.fleetManagement',
       icon: 'local_shipping',
       category: 'support',
+      roles: [Role.FLEET_SUPERVISOR, Role.ADMINISTRATOR],
     },
     {
       link: '/vehicle-documentation',
       label: 'layout.vehicleDocumentation',
       icon: 'description',
       category: 'support',
+      roles: [Role.FLEET_SUPERVISOR, Role.ADMINISTRATOR],
     },
     {
       link: '/iam',
       label: 'layout.identityAndAccess',
       icon: 'manage_accounts',
+      category: 'generic',
+      roles: [Role.ADMINISTRATOR],
+    },
+    {
+      link: '/subscriptions',
+      label: 'layout.subscription',
+      icon: 'workspace_premium',
       category: 'generic',
       roles: [Role.ADMINISTRATOR],
     },

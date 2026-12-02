@@ -39,6 +39,9 @@
             <th scope="col">{{ 'evaluation.vehicle' | translate }}</th>
             <th scope="col">{{ 'evaluation.evaluatedAt' | translate }}</th>
             <th scope="col">{{ 'evaluation.state' | translate }}</th>
+            @if (canLiftBlocks) {
+              <th scope="col">{{ 'evaluation.actions' | translate }}</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -53,10 +56,24 @@
                   <span class="override">{{ 'evaluation.override' | translate }}</span>
                 }
               </td>
+              @if (canLiftBlocks) {
+                <td>
+                  @if (condition.status === notEnabled) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [attr.aria-label]="'evaluation.liftBlock.title' | translate: { plate: condition.plate }"
+                      (click)="openLiftBlock(condition)"
+                    >
+                      {{ 'evaluation.liftBlock.button' | translate }}
+                    </button>
+                  }
+                </td>
+              }
             </tr>
           } @empty {
             <tr>
-              <td colspan="4" class="empty">{{ 'evaluation.empty' | translate }}</td>
+              <td [attr.colspan]="canLiftBlocks ? 5 : 4" class="empty">{{ 'evaluation.empty' | translate }}</td>
             </tr>
           }
         </tbody>

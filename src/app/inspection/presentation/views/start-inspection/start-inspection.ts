@@ -35,9 +35,17 @@ export class StartInspection extends BaseForm {
   private readonly router = inject(Router);
   protected readonly store = inject(InspectionStore);
 
+  constructor() {
+    super();
+    this.store.loadAssignedVehicle();
+  }
   form = this.fb.group({
     odometer: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
   });
+
+  resume(inspection: Inspection): void {
+    this.router.navigate(['/inspections', inspection.id, 'execute']).then();
+  }
 
   submit(): void {
     const vehicle = this.store.assignedVehicle();

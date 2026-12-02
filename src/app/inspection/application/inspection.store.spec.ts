@@ -74,6 +74,7 @@ describe('InspectionStore', () => {
   const api = {
     getInspectionItems: vi.fn(),
     getAssignedVehicle: vi.fn(),
+    getOngoingInspection: vi.fn(),
     getInspection: vi.fn(),
     createInspection: vi.fn(),
     registerResult: vi.fn(),
@@ -83,7 +84,7 @@ describe('InspectionStore', () => {
     completeInspection: vi.fn(),
     getVehicleStatus: vi.fn(),
   };
-  const notifier = { success: vi.fn() };
+  const notifier = { success: vi.fn(), info: vi.fn() };
 
   function createStore(): InspectionStore {
     TestBed.configureTestingModule({
@@ -99,6 +100,7 @@ describe('InspectionStore', () => {
     vi.resetAllMocks();
     api.getInspectionItems.mockReturnValue(of([brakes]));
     api.getAssignedVehicle.mockReturnValue(of(vehicle));
+    api.getOngoingInspection.mockReturnValue(of(null));
   });
 
   it('loads the catalog and the assigned vehicle when it is created', () => {
@@ -141,6 +143,46 @@ describe('InspectionStore', () => {
     expect(store.currentInspection()).toBeNull();
     expect(store.error()).toBe('Failed to create entity: 500');
     expect(notifier.success).not.toHaveBeenCalled();
+  });
+
+  it('keeps the inspection in progress of the assigned vehicle', () => {
+    const ongoing = anInspection();
+    api.getOngoingInspection.mockReturnValue(of(ongoing));
+
+    const store = createStore();
+
+    expect(api.getOngoingInspection).toHaveBeenCalledWith('vehicle-1');
+    expect(store.ongoingInspection()).toBe(ongoing);
+  });
+
+  it('opens the existing inspection when starting another one ends in a conflict', () => {
+    const ongoing = anInspection();
+    api.createInspection.mockReturnValue(
+      throwError(() => new Error('Failed to create entity: 409')),
+    );
+    const store = createStore();
+    api.getOngoingInspection.mockReturnValue(of(ongoing));
+    const started = vi.fn();
+
+    store.startInspection(anInspection(), started);
+
+    expect(started).toHaveBeenCalledWith(ongoing);
+    expect(store.currentInspection()).toBe(ongoing);
+    expect(notifier.info).toHaveBeenCalledWith('inspection.notifications.resumed');
+  });
+
+  it('explains the conflict when the driver cannot open the existing inspection', () => {
+    api.createInspection.mockReturnValue(
+      throwError(() => new Error('Failed to create entity: 409')),
+    );
+    const store = createStore();
+    const started = vi.fn();
+
+    store.startInspection(anInspection(), started);
+
+    expect(started).not.toHaveBeenCalled();
+    expect(store.error()).toBe('inspection.start.conflict');
+    expect(store.loading()).toBe(false);
   });
 
   it('registers the first answer of an item and keeps the result the backend returns', () => {
@@ -204,7 +246,7 @@ describe('InspectionStore', () => {
 
     expect(api.addObservation).toHaveBeenCalledWith('inspection-1', 'result-1', 'Soft pedal');
     expect(api.attachEvidence).toHaveBeenCalledTimes(2);
-    expect(api.attachEvidence).toHaveBeenLastCalledWith('inspection-1', 'result-1', 'observation-1', photos[1]);
+    expect(api.attachEvidence).toHaveBeenLastCalledWith('inspection-1', 'observation-1', photos[1]);
     expect(done).toHaveBeenCalled();
     expect(store.savingFinding()).toBe(false);
   });

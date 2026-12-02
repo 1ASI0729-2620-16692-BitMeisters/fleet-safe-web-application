@@ -3,11 +3,11 @@
    ============================================================================ */
 
 .fs-footer {
-  background-color: #0B2545;
-  color: #FFFFFF;
+  background-color: var(--fs-dark);
+  color: var(--fs-white);
   padding: 20px 32px;
   font-size: 13px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--fs-on-dark-line);
 }
 
 .fs-footer__inner {
@@ -21,16 +21,16 @@
 }
 
 .fs-footer__copyright {
-  color: #FFFFFF;
+  color: var(--fs-white);
   font-weight: 500;
 }
 
 .fs-footer__sep {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--fs-on-dark-subtle);
 }
 
 .fs-footer__rights {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--fs-on-dark-muted);
 }
 
 .fs-footer__legal {
@@ -43,12 +43,12 @@
 }
 
 .fs-footer__powered {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--fs-on-dark-muted);
 }
 
 .fs-footer__powered a,
 .fs-footer__legal a {
-  color: #F4A261;
+  color: var(--fs-lime);
   text-decoration: none;
   font-weight: 600;
   border-bottom: 1px solid transparent;
@@ -57,8 +57,8 @@
 
 .fs-footer__powered a:hover,
 .fs-footer__legal a:hover {
-  color: #FFB877;
-  border-bottom-color: #FFB877;
+  color: var(--fs-lime-hover);
+  border-bottom-color: var(--fs-lime-hover);
 }
 
 @media (max-width: 640px) {

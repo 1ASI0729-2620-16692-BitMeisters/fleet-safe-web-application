@@ -6,7 +6,7 @@
 
 .status {
   text-align: center;
-  border-radius: 16px;
+  border-radius: var(--fs-radius-md);
   padding: 32px 16px;
   margin-bottom: 16px;
 }
@@ -18,32 +18,32 @@
 }
 
 .status.NOT_ENABLED {
-  background: #fde9e8;
-  color: #b42318;
+  background: var(--fs-danger-bg);
+  color: var(--fs-danger);
 }
 
 .status.OBSERVED {
-  background: #fff3d6;
-  color: #946000;
+  background: var(--fs-warning-bg);
+  color: var(--fs-warning);
 }
 
 .status.ENABLED {
-  background: #e5f5eb;
-  color: #16724b;
+  background: var(--fs-success-bg);
+  color: var(--fs-success);
 }
 
 .status p {
-  color: #17243c;
+  color: var(--fs-ink);
 }
 
 .next {
-  background: white;
-  border: 1px solid #dbe3ed;
-  border-radius: 14px;
+  background: var(--fs-white);
+  border: 1px solid var(--fs-line);
+  border-radius: var(--fs-radius-md);
   padding: 16px;
   margin-bottom: 16px;
 }
 
 .error {
-  color: #b42318;
+  color: var(--fs-danger);
 }

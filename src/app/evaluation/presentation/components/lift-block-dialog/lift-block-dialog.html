@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>{{ 'evaluation.liftBlock.title' | translate: { plate: data.plate } }}</h2>
+
+<mat-dialog-content>
+  <p>{{ 'evaluation.liftBlock.warning' | translate }}</p>
+
+  <mat-form-field class="reason">
+    <mat-label>{{ 'evaluation.liftBlock.reason' | translate }}</mat-label>
+    <textarea
+      matInput
+      required
+      rows="4"
+      maxlength="500"
+      [ngModel]="reason()"
+      (ngModelChange)="reason.set($event)"
+    ></textarea>
+    <mat-hint align="end">{{ reason().length }}/500</mat-hint>
+  </mat-form-field>
+
+  @if (store.liftError(); as errorKey) {
+    <p class="error" role="alert">{{ errorKey | translate }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button" [disabled]="store.lifting()">
+    {{ 'evaluation.liftBlock.cancel' | translate }}
+  </button>
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="!canConfirm() || store.lifting()"
+    (click)="confirm()"
+  >
+    {{
+      (store.lifting() ? 'evaluation.liftBlock.saving' : 'evaluation.liftBlock.confirm') | translate
+    }}
+  </button>
+</mat-dialog-actions>

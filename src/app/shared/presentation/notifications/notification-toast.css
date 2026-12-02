@@ -43,13 +43,13 @@ button {
 }
 
 .toast-info {
-  --toast-accent: var(--mat-sys-primary);
-  --toast-tint: var(--mat-sys-primary-container);
+  --toast-accent: var(--fs-info);
+  --toast-tint: var(--fs-info-bg);
 }
 
 .toast-warning {
-  --toast-accent: #b45309;
-  --toast-tint: #fef3c7;
+  --toast-accent: var(--fs-warning);
+  --toast-tint: var(--fs-warning-bg);
 }
 
 .toast-error {

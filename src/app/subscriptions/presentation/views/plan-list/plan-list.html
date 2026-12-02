@@ -1,0 +1,148 @@
+<div class="page">
+
+  <div class="page-header">
+    <a mat-button routerLink="/subscriptions" class="back">
+      <mat-icon>arrow_back</mat-icon>
+      {{ 'subscriptions.plans.back' | translate }}
+    </a>
+    <h1>{{ 'subscriptions.plans.title' | translate }}</h1>
+    <p>{{ 'subscriptions.plans.subtitle' | translate }}</p>
+  </div>
+
+  @if (store.error(); as errorKey) {
+    <div class="state state-error" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <span>{{ errorKey | translate }}</span>
+      <button mat-stroked-button type="button" (click)="store.load()">
+        <mat-icon>refresh</mat-icon>
+        {{ 'subscriptions.retry' | translate }}
+      </button>
+    </div>
+  } @else if (store.loading()) {
+    <div class="state" role="status" aria-live="polite">
+      <mat-progress-spinner mode="indeterminate" diameter="40" [attr.aria-label]="'subscriptions.loading' | translate" />
+    </div>
+  } @else {
+
+    <mat-form-field class="vehicles-field">
+      <mat-label>{{ 'subscriptions.plans.vehicles' | translate }}</mat-label>
+      <input
+        matInput
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        [value]="vehicles()"
+        (input)="changeVehicles($any($event.target).value)" />
+      <mat-hint>{{ 'subscriptions.plans.vehiclesHint' | translate }}</mat-hint>
+    </mat-form-field>
+
+    <div class="plans" role="list">
+      @for (plan of store.plans(); track plan.code) {
+        <article
+          class="plan"
+          role="listitem"
+          [class.plan-current]="isCurrentPlan(plan)"
+          [class.plan-selected]="selected()?.code === plan.code"
+          [attr.aria-labelledby]="'plan-' + plan.code">
+
+          <div class="plan-head">
+            <h2 [id]="'plan-' + plan.code">{{ 'subscriptions.plans.' + plan.code + '.name' | translate }}</h2>
+            @if (isCurrentPlan(plan)) {
+              <span class="badge">{{ 'subscriptions.plans.currentPlan' | translate }}</span>
+            }
+          </div>
+          <p class="plan-description">{{ 'subscriptions.plans.' + plan.code + '.description' | translate }}</p>
+
+          <p class="price">
+            @if (plan.monthlyPricePerVehicle === null) {
+              <strong>{{ 'subscriptions.price.agreed' | translate }}</strong>
+            } @else if (plan.isFree) {
+              <strong>{{ 'subscriptions.price.free' | translate }}</strong>
+            } @else {
+              <strong>{{ currencySymbol(plan.currency) }} {{ plan.monthlyPricePerVehicle | number: '1.2-2' }}</strong>
+              <span>{{ 'subscriptions.price.perVehicle' | translate }}</span>
+            }
+          </p>
+
+          <p class="limit">
+            <mat-icon aria-hidden="true">local_shipping</mat-icon>
+            @if (plan.maxVehicles === null) {
+              {{ 'subscriptions.plans.noLimit' | translate }}
+            } @else {
+              {{ 'subscriptions.plans.upTo' | translate: { count: plan.maxVehicles } }}
+            }
+          </p>
+
+          <ul class="features">
+            @for (feature of plan.features; track feature) {
+              <li>
+                <mat-icon aria-hidden="true">check</mat-icon>
+                {{ 'subscriptions.features.' + feature | translate }}
+              </li>
+            }
+          </ul>
+
+          <div class="plan-footer">
+            @if (!plan.selfService) {
+              <a mat-stroked-button [href]="contactSalesUrl" target="_blank" rel="noopener">
+                <mat-icon>mail</mat-icon>
+                {{ 'subscriptions.plans.contactSales' | translate }}
+              </a>
+            } @else {
+              @if (plan.monthlyTotalFor(vehicles()); as total) {
+                <p class="total">
+                  {{ 'subscriptions.plans.totalFor' | translate: { count: vehicles() } }}
+                  <strong>{{ currencySymbol(plan.currency) }} {{ total | number: '1.2-2' }}</strong>
+                </p>
+              }
+              @if (!plan.covers(vehicles())) {
+                <p class="warning">{{ 'subscriptions.plans.exceeds' | translate: { count: plan.maxVehicles } }}</p>
+              } @else if (isCurrent(plan)) {
+                <p class="muted">{{ 'subscriptions.plans.alreadyYours' | translate }}</p>
+              }
+              <button mat-flat-button type="button" [disabled]="!canChoose(plan) || store.saving()" (click)="choose(plan)">
+                {{ 'subscriptions.plans.choose' | translate }}
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (selected(); as plan) {
+      <section class="confirm" role="alertdialog" aria-labelledby="confirm-title">
+        <h2 id="confirm-title">{{ 'subscriptions.plans.confirmTitle' | translate }}</h2>
+        <p>
+          {{ 'subscriptions.plans.confirmText' | translate: {
+            plan: ('subscriptions.plans.' + plan.code + '.name' | translate),
+            count: vehicles()
+          } }}
+        </p>
+        <p class="total">
+          {{ 'subscriptions.plans.monthlyTotal' | translate }}
+          <strong>
+            @if (selectedTotal() === 0) {
+              {{ 'subscriptions.price.free' | translate }}
+            } @else {
+              {{ currencySymbol(plan.currency) }} {{ selectedTotal() | number: '1.2-2' }}
+            }
+          </strong>
+        </p>
+        @if (store.current()) {
+          <p class="muted">{{ 'subscriptions.plans.replacesCurrent' | translate }}</p>
+        }
+        <div class="actions">
+          <button mat-flat-button type="button" [disabled]="store.saving()" (click)="confirm()">
+            {{ 'subscriptions.plans.confirm' | translate }}
+          </button>
+          <button mat-button type="button" [disabled]="store.saving()" (click)="selected.set(null)">
+            {{ 'subscriptions.plans.cancelChoice' | translate }}
+          </button>
+        </div>
+      </section>
+    }
+
+  }
+
+</div>

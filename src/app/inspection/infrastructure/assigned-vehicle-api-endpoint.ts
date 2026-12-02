@@ -6,7 +6,7 @@ import { AssignedVehicle } from '../domain/model/assigned-vehicle.entity';
 import { AssignedVehicleAssembler } from './assigned-vehicle-assembler';
 import { VehicleAssignmentResponse } from './vehicle-assignment-response';
 
-const assignedVehicleApiEndpointUrl = `${environment.platformProviderApiBaseUrl}${environment.platformProviderVehicleAssignmentEndpointPath}`;
+const assignedVehicleApiEndpointUrl = `${environment.backendApiBaseUrl}${environment.platformProviderVehicleAssignmentEndpointPath}`;
 
 export class AssignedVehicleApiEndpoint extends ErrorHandlingEnabledBaseType {
   constructor(

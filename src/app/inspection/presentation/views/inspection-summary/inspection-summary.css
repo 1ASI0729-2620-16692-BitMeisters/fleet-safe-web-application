@@ -21,9 +21,9 @@
 }
 
 .counts article {
-  background: white;
-  border: 1px solid #dbe3ed;
-  border-radius: 14px;
+  background: var(--fs-white);
+  border: 1px solid var(--fs-line);
+  border-radius: var(--fs-radius-md);
   padding: 14px;
 }
 
@@ -33,23 +33,23 @@
 }
 
 .OK {
-  color: #16724b;
+  color: var(--fs-success);
 }
 
 .OBSERVED {
-  color: #946000;
+  color: var(--fs-warning);
 }
 
 .FAIL {
-  color: #b42318;
+  color: var(--fs-danger);
 }
 
 .finding.FAIL {
-  border-color: #b42318;
+  border-color: var(--fs-danger);
 }
 
 .finding p {
-  color: #17243c;
+  color: var(--fs-ink);
   margin: 0;
 }
 
@@ -64,12 +64,12 @@
   width: 72px;
   height: 72px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--fs-radius-md);
 }
 
 footer p {
   font-size: 13px;
-  color: #607089;
+  color: var(--fs-muted);
 }
 
 .actions {
@@ -79,5 +79,5 @@ footer p {
 }
 
 .error {
-  color: #b42318;
+  color: var(--fs-danger);
 }

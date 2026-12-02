@@ -19,10 +19,15 @@ const vehicle = new AssignedVehicle({
   assignedFrom: new Date('2026-09-01'),
 });
 
-function fakeStore(state: { vehicle?: AssignedVehicle; noVehicleAssigned?: boolean }) {
+function fakeStore(state: {
+  vehicle?: AssignedVehicle;
+  noVehicleAssigned?: boolean;
+  ongoing?: Inspection;
+}) {
   return {
     assignedVehicle: signal(state.vehicle ?? null),
     noVehicleAssigned: signal(state.noVehicleAssigned ?? false),
+    ongoingInspection: signal(state.ongoing ?? null),
     loading: signal(false),
     error: signal<string | null>(null),
     loadAssignedVehicle: vi.fn(),
@@ -50,6 +55,35 @@ describe('StartInspection', () => {
 
     expect(fixture.nativeElement.textContent).toContain('ABC-123');
     expect(fixture.nativeElement.textContent).toContain('Volvo FH 460');
+  });
+
+  it('reloads the assigned vehicle every time the screen opens', () => {
+    const store = fakeStore({ vehicle });
+    render(store);
+
+    expect(store.loadAssignedVehicle).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers to continue the inspection in progress instead of starting another one', () => {
+    const ongoing = new Inspection({
+      id: 'inspection-in-progress',
+      vehicleId: 'vehicle-1',
+      driverId: 'driver-1',
+      status: InspectionStatus.IN_PROGRESS,
+      odometer: 1000,
+      startedAt: new Date('2026-09-15T10:38:00Z'),
+      completedAt: null,
+      results: [],
+      createdAt: new Date('2026-09-15T10:38:00Z'),
+      updatedAt: new Date('2026-09-15T10:38:00Z'),
+    });
+    const fixture = render(fakeStore({ vehicle, ongoing }));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    fixture.nativeElement.querySelector('button.submit').click();
+
+    expect(navigate).toHaveBeenCalledWith(['/inspections', 'inspection-in-progress', 'execute']);
   });
 
   it('tells the driver when no vehicle is assigned', () => {

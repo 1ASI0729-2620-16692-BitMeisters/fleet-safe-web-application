@@ -132,11 +132,48 @@
       </mat-card-header>
 
       <mat-card-content>
+        <form
+          class="period"
+          [attr.aria-label]="'fleet.vehicles.inspectionFilter' | translate"
+          (submit)="applyPeriod($event)">
+          <mat-form-field>
+            <mat-label>{{ 'fleet.vehicles.inspectionFilterFrom' | translate }}</mat-label>
+            <input
+              matInput
+              type="date"
+              [value]="periodFrom()"
+              [attr.max]="periodTo() || null"
+              (input)="periodFrom.set(dayOf($event))" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'fleet.vehicles.inspectionFilterTo' | translate }}</mat-label>
+            <input
+              matInput
+              type="date"
+              [value]="periodTo()"
+              [attr.min]="periodFrom() || null"
+              (input)="periodTo.set(dayOf($event))" />
+          </mat-form-field>
+          <button mat-flat-button type="submit" [disabled]="!periodValid()">
+            {{ 'fleet.vehicles.inspectionFilterApply' | translate }}
+          </button>
+          @if (canClearPeriod()) {
+            <button mat-button type="button" (click)="clearPeriod()">
+              {{ 'fleet.vehicles.inspectionFilterClear' | translate }}
+            </button>
+          }
+        </form>
+        @if (!periodValid()) {
+          <p class="period-error" role="alert">
+            {{ 'fleet.vehicles.inspectionPeriodInvalid' | translate }}
+          </p>
+        }
+
         @if (store.inspectionsError(); as errorKey) {
           <div class="state state-error" role="alert">
             <mat-icon aria-hidden="true">error</mat-icon>
             <span>{{ errorKey | translate }}</span>
-            <button mat-stroked-button type="button" (click)="store.loadVehicleInspections(current.id)">
+            <button mat-stroked-button type="button" (click)="loadInspections(current.id)">
               {{ 'fleet.states.retry' | translate }}
             </button>
           </div>
@@ -149,7 +186,12 @@
             />
           </div>
         } @else if (inspections().length === 0) {
-          <p class="empty" role="status">{{ 'fleet.vehicles.noInspections' | translate }}</p>
+          <p class="empty" role="status">
+            {{
+              (periodApplied() ? 'fleet.vehicles.noInspectionsInPeriod' : 'fleet.vehicles.noInspections')
+                | translate
+            }}
+          </p>
         } @else {
           <div class="table-wrapper">
             <table mat-table [dataSource]="inspections()">
@@ -177,6 +219,43 @@
                 <th mat-header-cell *matHeaderCellDef>{{ 'fleet.assignments.driver' | translate }}</th>
                 <td mat-cell *matCellDef="let inspection">
                   {{ driverLicense(inspection.driverId) || ('fleet.assignments.unknownDriver' | translate) }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="okCount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.inspectionCompliant' | translate }}</th>
+                <td mat-cell *matCellDef="let inspection">{{ inspection.okCount }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="observedCount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.inspectionObserved' | translate }}</th>
+                <td mat-cell *matCellDef="let inspection">{{ inspection.observedCount }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="failedCount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.inspectionFailed' | translate }}</th>
+                <td mat-cell *matCellDef="let inspection">{{ inspection.failedCount }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="evaluation">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.inspectionEvaluation' | translate }}</th>
+                <td mat-cell *matCellDef="let inspection">
+                  @if (evaluationOf(inspection.id); as status) {
+                    <app-vehicle-status-badge [status]="status" />
+                  } @else {
+                    <span class="muted">{{ 'fleet.vehicles.inspectionNotEvaluated' | translate }}</span>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="open">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let inspection">
+                  <a
+                    mat-button
+                    [routerLink]="['/fleet/vehicles', current.id, 'inspections', inspection.id]">
+                    {{ 'fleet.vehicles.inspectionOpen' | translate }}
+                  </a>
                 </td>
               </ng-container>
 

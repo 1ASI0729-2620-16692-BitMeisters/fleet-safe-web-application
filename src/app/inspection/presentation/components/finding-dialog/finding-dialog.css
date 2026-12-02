@@ -8,7 +8,7 @@
 
 .evidence-label {
   font-size: 13px;
-  color: #54627a;
+  color: var(--fs-muted);
 }
 
 .photos {
@@ -22,7 +22,7 @@
   width: 72px;
   height: 72px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--fs-radius-md);
 }
 
 .new-photos {
@@ -42,8 +42,8 @@
   gap: 8px;
   min-height: 48px;
   padding: 0 16px;
-  border: 1px dashed #94a3b8;
-  border-radius: 12px;
+  border: 1px dashed var(--fs-line-strong);
+  border-radius: var(--fs-radius-md);
   cursor: pointer;
 }
 
@@ -55,5 +55,5 @@
 }
 
 .error {
-  color: #b42318;
+  color: var(--fs-danger);
 }

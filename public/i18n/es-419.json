@@ -12,7 +12,8 @@
     "evaluationAndAuthorization": "Evaluación y Autorización",
     "incidentManagement": "Gestión de Incidencias",
     "preferredLanguage": "Idioma preferido",
-    "openMenu": "Abrir menú"
+    "openMenu": "Abrir menú",
+    "subscription": "Suscripción"
   },
   "validation": {
     "required": "El campo {{field}} es obligatorio.",
@@ -29,7 +30,46 @@
   },
   "home": {
     "title": "Bienvenido a FleetSafe",
-    "content": "Plataforma de gestión de flotas y seguridad del transporte."
+    "content": "Plataforma de gestión de flotas y seguridad del transporte.",
+    "dashboard": {
+      "loading": "Cargando información del dashboard...",
+      "partialError": "No se pudieron cargar algunos datos. La información mostrada podría estar incompleta.",
+      "enabledVehicles": "Vehículos habilitados",
+      "enabledDescription": "Vehículos autorizados para operar",
+      "openIncidents": "Incidencias abiertas",
+      "openDescription": "Incidencias registradas o en revisión",
+      "criticalIncidents": "Incidencias críticas",
+      "criticalDescription": "Incidencias críticas pendientes",
+      "totalInspections": "Total de inspecciones",
+      "inspectionsDescription": "Inspecciones registradas",
+      "fleetStatus": "Estado de la flota",
+      "fleetStatusDescription": "Distribución de vehículos según su estado operacional",
+      "viewEvaluation": "Ver evaluación",
+      "recentInspections": "Últimas inspecciones",
+      "recentInspectionsDescription": "Actividad reciente de inspección",
+      "newInspection": "Nueva inspección",
+      "noInspections": "No hay inspecciones registradas.",
+      "pendingIncidents": "Incidencias pendientes",
+      "pendingIncidentsDescription": "Incidencias que requieren seguimiento",
+      "viewAll": "Ver todas",
+      "noIncidents": "No hay incidencias pendientes.",
+      "vehicleStatus": {
+        "ENABLED": "Habilitados",
+        "OBSERVED": "Observados",
+        "NOT_ENABLED": "No habilitados",
+        "NOT_INSPECTED": "Sin inspeccionar"
+      },
+      "inspectionStatus": {
+        "IN_PROGRESS": "En progreso",
+        "COMPLETED": "Completada"
+      },
+      "severity": {
+        "LOW": "Baja",
+        "MEDIUM": "Media",
+        "HIGH": "Alta",
+        "CRITICAL": "Crítica"
+      }
+    }
   },
   "footer": {
     "rights": "Todos los derechos reservados.",
@@ -66,10 +106,17 @@
       "odometerMin": "La lectura del odómetro no puede ser negativa.",
       "submit": "Iniciar inspección",
       "starting": "Iniciando inspección",
-      "odometerHint": "Léelo en el tablero del vehículo."
+      "odometerHint": "Léelo en el tablero del vehículo.",
+      "conflict": "Este vehículo ya tiene una inspección en curso que no puedes abrir. Comunícate con tu supervisor."
     },
     "notifications": {
-      "started": "Inspección iniciada."
+      "started": "Inspección iniciada.",
+      "resumed": "Este vehículo ya tenía una inspección en curso. La abrimos."
+    },
+    "ongoing": {
+      "title": "Inspección en curso",
+      "details": "Iniciada el {{date}} · {{odometer}} km · Elementos respondidos: {{answered}}",
+      "resume": "Continuar inspección"
     },
     "category": {
       "SAFETY_COMPONENT": "Componentes de seguridad",
@@ -132,7 +179,7 @@
       "failed": "Fallas",
       "evaluationNotice": "Al enviar, el sistema evaluará el vehículo según las reglas de su empresa.",
       "submitInspection": "Enviar inspección",
-      "pendingFindings": "A {{count}} hallazgos todavía les falta la observación o la foto."
+      "pendingFindings": "Hallazgos sin observación o foto: {{count}}"
     },
     "resultScreen": {
       "title": "Resultado",
@@ -494,7 +541,8 @@
       "NO_ACTION_REQUIRED": "No requiere acción"
     },
     "unknown-user": "Usuario desconocido",
-    "view-evidence": "Ver evidencia"
+    "view-evidence": "Ver evidencia",
+    "move-to-review": "Enviar a revisión"
   },
   "fleet": {
     "title": "Gestión de Flota",
@@ -505,7 +553,9 @@
       "editVehicle": "Actualizar vehículo",
       "vehicleDetail": "Detalle del vehículo",
       "drivers": "Conductores",
-      "assignments": "Asignaciones de vehículos"
+      "assignments": "Asignaciones de vehículos",
+      "newDriver": "Registrar conductor",
+      "inspectionDetail": "Detalle de la inspección"
     },
     "states": {
       "loading": "Cargando…",
@@ -556,7 +606,20 @@
       "inspectionDate": "Iniciada",
       "inspectionStatus": "Estado de la inspección",
       "odometer": "Odómetro",
-      "assign": "Asignar a un conductor"
+      "assign": "Asignar a un conductor",
+      "inspectionFilter": "Filtrar por fechas",
+      "inspectionFilterFrom": "Desde",
+      "inspectionFilterTo": "Hasta",
+      "inspectionFilterApply": "Filtrar",
+      "inspectionFilterClear": "Limpiar",
+      "inspectionPeriodInvalid": "La fecha de inicio no puede ser posterior a la fecha de fin.",
+      "noInspectionsInPeriod": "No hay inspecciones en este periodo.",
+      "inspectionCompliant": "Conformes",
+      "inspectionObserved": "Observados",
+      "inspectionFailed": "En falla",
+      "inspectionEvaluation": "Resultado",
+      "inspectionNotEvaluated": "Sin evaluar",
+      "inspectionOpen": "Ver detalle"
     },
     "validation": {
       "required": "Este campo es obligatorio.",
@@ -564,7 +627,9 @@
       "plateTaken": "Esta placa ya está registrada.",
       "yearRange": "Ingresa un año entre {{min}} y {{max}}.",
       "positive": "Ingresa un valor mayor que 0.",
-      "maxLength": "Usa como máximo {{max}} caracteres."
+      "maxLength": "Usa como máximo {{max}} caracteres.",
+      "userIdFormat": "Ingresa el identificador de la cuenta de usuario, como 2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f.",
+      "driverTaken": "Esta cuenta de usuario ya está registrada como conductor."
     },
     "drivers": {
       "title": "Conductores",
@@ -577,7 +642,12 @@
       "expired": "Vencida",
       "assignedVehicle": "Vehículo asignado",
       "noVehicle": "Sin vehículo",
-      "empty": "Aún no hay conductores registrados."
+      "empty": "Aún no hay conductores registrados.",
+      "new": "Registrar conductor",
+      "newTitle": "Registrar conductor",
+      "userIdHint": "Identificador de la cuenta de usuario creada en Identidad y Acceso.",
+      "create": "Registrar conductor",
+      "saving": "Registrando…"
     },
     "assignments": {
       "title": "Asignaciones de vehículos",
@@ -610,6 +680,18 @@
       "IN_PROGRESS": "En curso",
       "COMPLETED": "Completada"
     },
+    "inspectionResult": {
+      "OK": "Conforme",
+      "OBSERVED": "Observado",
+      "FAIL": "En falla"
+    },
+    "inspectionDetail": {
+      "back": "Volver al vehículo",
+      "completed": "Completada",
+      "items": "Ítems revisados",
+      "noItems": "Esta inspección todavía no tiene resultados.",
+      "photoOf": "Foto de {{item}}"
+    },
     "vehicleTypes": {
       "THIN": "Liviano",
       "MEDIUM": "Mediano",
@@ -636,11 +718,13 @@
       "vehicleUpdated": "Vehículo {{plate}} actualizado.",
       "vehicleDeleted": "Vehículo eliminado.",
       "vehicleAssigned": "Vehículo asignado. El conductor ya puede inspeccionarlo.",
-      "assignmentEnded": "Asignación finalizada."
+      "assignmentEnded": "Asignación finalizada.",
+      "driverRegistered": "Conductor {{license}} registrado."
     },
     "errors": {
       "loadFailed": "No se pudo cargar la Gestión de Flota. Revisa tu conexión e inténtalo de nuevo.",
       "inspectionsFailed": "No se pudo cargar el historial de inspecciones.",
+      "inspectionDetailFailed": "No se pudo cargar la inspección.",
       "saveFailed": "No se pudo completar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
       "invalidVehicle": "Completa todos los campos con valores válidos.",
       "plateTaken": "La placa ya está registrada.",
@@ -655,7 +739,12 @@
         "VEHICLE_ALREADY_ASSIGNED": "El vehículo ya está asignado a un conductor.",
         "DRIVER_LICENSE_EXPIRED": "La licencia del conductor está vencida.",
         "DRIVER_ALREADY_ASSIGNED": "El conductor ya tiene un vehículo asignado."
-      }
+      },
+      "invalidDriver": "Ingresa un identificador de usuario válido, un número de licencia de hasta 20 caracteres y su fecha de vencimiento.",
+      "driverAlreadyRegistered": "Esta cuenta de usuario ya está registrada como conductor.",
+      "driverUserNotFound": "La cuenta de usuario no existe.",
+      "notAllowed": "Solo un supervisor de flota o un administrador puede hacer esto.",
+      "assignmentOutdated": "El vehículo, el conductor o la asignación cambiaron mientras tanto. Se actualizaron los datos; revísalos e inténtalo de nuevo."
     }
   },
   "documents": {
@@ -711,7 +800,9 @@
     "newUser": "Nuevo usuario",
     "vehicleStatusBoard": "Estado de los vehículos",
     "inspectionSummary": "Resumen de la inspección",
-    "inspectionResult": "Resultado de la inspección"
+    "inspectionResult": "Resultado de la inspección",
+    "subscription": "Suscripción",
+    "plans": "Planes"
   },
   "paginator": {
     "itemsPerPage": "Elementos por página:",
@@ -783,6 +874,21 @@
     "evaluatedAt": "Última evaluación",
     "state": "Estado",
     "override": "Bloqueo levantado",
+    "actions": "Acciones",
+    "liftBlock": {
+      "button": "Levantar bloqueo",
+      "title": "Levantar bloqueo de {{plate}}",
+      "warning": "Es una excepción: el vehículo volverá a estar habilitado y quedará registrado tu usuario junto con el motivo.",
+      "reason": "Motivo",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar",
+      "saving": "Guardando…",
+      "errors": {
+        "outdated": "El estado del vehículo cambió mientras tanto. Se actualizó la lista; revísala.",
+        "notAllowed": "Solo un supervisor de flota o un administrador puede hacer esto.",
+        "saveFailed": "No se pudo levantar el bloqueo. Revisa tu conexión e inténtalo de nuevo."
+      }
+    },
     "loading": "Cargando el estado de los vehículos…",
     "empty": "No hay vehículos con este estado.",
     "error": "No se pudo cargar el estado de los vehículos.",
@@ -793,6 +899,84 @@
       "OBSERVED": "Observado",
       "NOT_ENABLED": "No habilitado",
       "NOT_INSPECTED": "Sin inspección"
+    }
+  },
+  "subscriptions": {
+    "loading": "Cargando la suscripción",
+    "retry": "Reintentar",
+    "status": {
+      "ACTIVE": "Activa",
+      "CANCELLED": "Cancelada"
+    },
+    "price": {
+      "free": "Gratis",
+      "agreed": "A convenir con ventas",
+      "perVehicle": "por vehículo/mes"
+    },
+    "features": {
+      "PRE_OPERATIONAL_INSPECTION": "Inspecciones preoperacionales digitales",
+      "FLEET_REGISTRY": "Registro de vehículos y conductores",
+      "OPERATIONAL_STATUS": "Estado operativo de cada vehículo",
+      "INCIDENT_MANAGEMENT": "Gestión de incidencias y acciones correctivas",
+      "VEHICLE_DOCUMENTATION": "Control de la documentación vehicular",
+      "ADVANCED_FOLLOW_UP": "Seguimiento avanzado de cada vehículo",
+      "MULTIPLE_FLEETS": "Múltiples flotas y usuarios",
+      "GUIDED_ONBOARDING": "Implementación acompañada"
+    },
+    "current": {
+      "title": "Mi suscripción",
+      "subtitle": "El plan al que está suscrita tu empresa y cuándo se renueva.",
+      "plan": "Plan actual",
+      "vehicles": "Vehículos cubiertos",
+      "monthlyTotal": "Total mensual",
+      "startedAt": "Inicio",
+      "renewsAt": "Renovación",
+      "noRenewal": "No se renueva",
+      "change": "Cambiar de plan",
+      "cancel": "Cancelar suscripción",
+      "cancelQuestion": "¿Cancelar la suscripción de tu empresa?",
+      "cancelConsequence": "Ya no se renovará y tu empresa quedará sin plan.",
+      "confirmCancel": "Sí, cancelarla",
+      "keep": "Mantener mi suscripción",
+      "none": "Tu empresa todavía no tiene una suscripción activa.",
+      "seePlans": "Ver los planes"
+    },
+    "plans": {
+      "title": "Planes",
+      "subtitle": "Elige cuántos vehículos cubrir y compara cuánto cuesta y qué incluye cada plan.",
+      "back": "Mi suscripción",
+      "vehicles": "Vehículos a cubrir",
+      "vehiclesHint": "Los planes se cobran por vehículo y por mes.",
+      "currentPlan": "Plan actual",
+      "noLimit": "Sin límite de vehículos",
+      "upTo": "Hasta {{count}} vehículos",
+      "totalFor": "Total por {{count}} vehículos:",
+      "exceeds": "Este plan cubre hasta {{count}} vehículos.",
+      "alreadyYours": "Ya tienes este plan para esta cantidad de vehículos.",
+      "choose": "Elegir este plan",
+      "contactSales": "Contactar a ventas",
+      "confirmTitle": "Confirma tu suscripción",
+      "confirmText": "Tu empresa quedará suscrita a {{plan}} por {{count}} vehículos.",
+      "monthlyTotal": "Total mensual:",
+      "replacesCurrent": "Esto reemplaza tu suscripción actual.",
+      "confirm": "Suscribirse",
+      "cancelChoice": "Volver",
+      "FREE": {
+        "name": "Free",
+        "description": "Empieza con las funciones esenciales de FleetSafe."
+      },
+      "PREMIUM": {
+        "name": "Premium",
+        "description": "Herramientas avanzadas para flotas en crecimiento."
+      },
+      "ENTERPRISE": {
+        "name": "Enterprise",
+        "description": "Una solución completa para grandes organizaciones de carga."
+      }
+    },
+    "notifications": {
+      "subscribed": "Tu empresa ya está suscrita.",
+      "cancelled": "La suscripción fue cancelada."
     }
   }
 }

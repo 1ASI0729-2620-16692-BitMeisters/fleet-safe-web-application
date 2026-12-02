@@ -33,7 +33,7 @@
 .table-wrapper {
   overflow-x: auto;
   border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 12px;
+  border-radius: var(--fs-radius-md);
 }
 
 .muted {
@@ -50,25 +50,25 @@
 
 .count {
   padding: 2px 10px;
-  border-radius: 9999px;
+  border-radius: var(--fs-radius-sm);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .count-enabled {
-  background-color: #e8f5e9;
-  color: #2e7d32;
+  background-color: var(--fs-success-bg);
+  color: var(--fs-success);
 }
 
 .count-observed {
-  background-color: #fff3e0;
-  color: #b45309;
+  background-color: var(--fs-warning-bg);
+  color: var(--fs-warning);
 }
 
 .count-not-enabled {
-  background-color: #ffebee;
-  color: #c62828;
+  background-color: var(--fs-danger-bg);
+  color: var(--fs-danger);
 }
 
 .state {
@@ -82,7 +82,7 @@
 
 .state-error {
   flex-wrap: wrap;
-  border-radius: 12px;
+  border-radius: var(--fs-radius-md);
   background: var(--mat-sys-error-container);
   color: var(--mat-sys-on-error-container);
 }

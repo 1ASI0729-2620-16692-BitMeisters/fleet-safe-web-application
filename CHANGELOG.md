@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.7.0] - 2026-12-01
+
+### Added
+- A fleet management dashboard is the start screen of supervisors and administrators.
+- A supervisor or an administrator lifts the block of a vehicle that is not enabled from the vehicle status board, giving a reason.
+- A supervisor or an administrator registers the license of a user account as a driver of the company.
+- The administrator sees the subscription of the company, with its plan, vehicles, monthly total and renewal date, and can cancel it.
+- The administrator compares the plans for the number of vehicles of the company and subscribes it to Free or Premium; Enterprise links to the sales contact page of the landing page.
+- A supervisor or an administrator sees, in the inspection history of a vehicle, how many items were compliant, observed and failed in each inspection, and the status that the evaluation gave to the vehicle.
+- The inspection history of a vehicle can be filtered by a range of dates.
+- A supervisor or an administrator opens a past inspection from the history to read its results, observations and photos without changing anything.
+
+### Changed
+- The application uses the colors, typography and favicon of the website, and every screen is restyled to match.
+- Each role sees only its navigation options, and the routes it may not open are blocked.
+- The driver reads the vehicle assigned to them from the platform backend, with its type in the language of the interface.
+- Incidents follow the contract of the platform backend.
+- Drivers and vehicle assignments are served by the platform backend instead of the mock api. A vehicle is handed to a driver by sending both identifiers, and an assignment is ended through the backend, which sets its dates.
+- When the backend refuses an assignment because the data changed in the meantime, the lists are loaded again.
+
+### Fixed
+- When a vehicle already has an inspection in progress, the start screen offers to continue it instead of failing.
+- Fleet Management loads its data again when one of its screens is opened, so a change in the status of a vehicle shows without reloading the page.
+
 ## [0.6.1] - 2026-11-12
 
 ### Fixed
