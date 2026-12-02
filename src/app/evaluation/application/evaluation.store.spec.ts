@@ -22,7 +22,12 @@ const blocked = new OperationalAuthorization({
 });
 
 describe('EvaluationStore', () => {
-  const api = { getVehicles: vi.fn(), getCurrentAuthorizations: vi.fn(), liftBlock: vi.fn() };
+    const api = {
+        getVehicles: vi.fn(),
+        getCurrentAuthorizations: vi.fn(),
+        liftBlock: vi.fn(),
+        reevaluate: vi.fn(),
+      };
   const command = { vehicleId: 'vehicle-2', reason: 'Brake light repaired' };
   const lifted = new OperationalAuthorization({
     id: 'authorization-2',
@@ -123,4 +128,73 @@ describe('EvaluationStore', () => {
 
     expect(api.liftBlock).toHaveBeenCalledTimes(1);
   });
+
+  describe('reevaluate', () => {
+        const reevaluation = { vehicleId: 'vehicle-2', incidentId: 'incident-1' };
+        const observed = new OperationalAuthorization({
+            id: 'authorization-3',
+            vehicleId: 'vehicle-2',
+            status: OperationalStatus.OBSERVED,
+            isOverride: false,
+            overrideReason: null,
+            authorizedAt: new Date('2026-12-01T15:10:00Z'),
+          });
+
+          it('shows the new status of the vehicle and hands the authorization to the caller', () => {
+              api.reevaluate.mockReturnValue(of(observed));
+              const store = createStore();
+              store.load();
+              const done = vi.fn();
+
+                store.reevaluate(reevaluation, done);
+                expect(api.reevaluate).toHaveBeenCalledWith(reevaluation);
+              expect(store.counts()[OperationalStatus.NOT_ENABLED]).toBe(0);
+              expect(store.counts()[OperationalStatus.OBSERVED]).toBe(1);
+              expect(done).toHaveBeenCalledWith(observed);
+              expect(store.reevaluating()).toBe(false);
+          });
+
+          it('shows the message of the backend when it refuses the reevaluation', () => {
+              const detail = 'La incidencia sigue abierta, por lo que aún no se puede reevaluar el vehículo.';
+              api.reevaluate.mockReturnValue(
+                  throwError(() => new HttpErrorResponse({ status: 409, error: { detail } })),
+                );
+              const store = createStore();
+              const done = vi.fn();
+
+                store.reevaluate(reevaluation, done);
+
+                expect(store.reevaluationError()).toBe(detail);
+              expect(done).not.toHaveBeenCalled();
+              expect(store.reevaluating()).toBe(false);
+          });
+
+          it('explains that the role is not allowed when the backend answers 403', () => {
+              api.reevaluate.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
+              const store = createStore();
+
+                store.reevaluate(reevaluation);
+
+                expect(store.reevaluationError()).toBe('evaluation.reevaluate.errors.notAllowed');
+          });
+
+          it('falls back to a generic message when the backend gives no reason', () => {
+              api.reevaluate.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+              const store = createStore();
+
+                store.reevaluate(reevaluation);
+
+                expect(store.reevaluationError()).toBe('evaluation.reevaluate.errors.failed');
+          });
+
+          it('sends the request once while it is still being saved', () => {
+              api.reevaluate.mockReturnValue(new Subject<OperationalAuthorization>());
+              const store = createStore();
+
+                store.reevaluate(reevaluation);
+              store.reevaluate(reevaluation);
+
+                expect(api.reevaluate).toHaveBeenCalledTimes(1);
+            });
+      });
 });

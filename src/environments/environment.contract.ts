@@ -20,6 +20,7 @@ export const environment = {
   backendOperationalStatusesEndpointPath: '/operational-statuses',
   backendEvaluationsEndpointPath: '/evaluations',
   backendBlockLiftsEndpointPath: '/block-lifts',
+  backendReevaluationsEndpointPath: '/reevaluations',
   backendPlansEndpointPath: '/plans',
   backendSubscriptionsEndpointPath: '/subscriptions',
   platformProviderVehicleAssignmentEndpointPath: '/drivers/me/vehicle-assignment',
