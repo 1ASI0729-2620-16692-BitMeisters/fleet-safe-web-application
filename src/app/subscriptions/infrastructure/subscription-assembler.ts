@@ -24,5 +24,6 @@ export class SubscriptionAssembler {
   toRequestFromCommand = (command: SubscribeCommand): SubscribeRequest => ({
     planCode: command.planCode,
     vehicles: command.vehicles,
+    ...(command.paymentId ? { paymentId: command.paymentId } : {}),
   });
 }
