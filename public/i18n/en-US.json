@@ -989,6 +989,16 @@
         "description": "A complete solution for large freight organizations."
       }
     },
+    "payment": {
+      "title": "Payment",
+      "testMode": "Test mode: use the card 4242 4242 4242 4242, any future date and any CVC. No real money is charged.",
+      "start": "Continue to payment",
+      "pay": "Pay and subscribe",
+      "paying": "Processing the payment…",
+      "preparing": "Preparing the payment form",
+      "unavailable": "The payment form could not be shown. Try again later.",
+      "notConfirmed": "The payment was not completed. Check the card details and try again."
+    },
     "notifications": {
       "subscribed": "Your company is now subscribed.",
       "cancelled": "The subscription was cancelled."
