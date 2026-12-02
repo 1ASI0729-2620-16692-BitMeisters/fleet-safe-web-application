@@ -53,10 +53,26 @@ export class VehicleInspectionsApiEndpoint extends BaseApiEndpoint<
             ? response.map((resource) => this.assembler.toEntityFromResource(resource))
             : this.assembler.toEntitiesFromResponse(response),
         ),
-        // The filter is repeated on the client so the result is right even if the server
-        // ignores the query parameter.
-        map((summaries) => summaries.filter((summary) => summary.vehicleId === vehicleId)),
+        // The filters are repeated on the client so the result is right even if the server
+        // ignores the query parameters.
+        map((summaries) =>
+          summaries.filter(
+            (summary) => summary.vehicleId === vehicleId && this.startsWithin(summary, range),
+          ),
+        ),
         catchError(this.handleError('Failed to fetch the vehicle inspections')),
       );
+  }
+
+  /**
+   * Answers whether an inspection started inside the range, both ends included.
+   * @param summary - Inspection to check.
+   * @param range - Moments that narrow the inspections.
+   */
+  private startsWithin(summary: VehicleInspectionSummary, range: InspectionRange): boolean {
+    const startedAt = Date.parse(summary.startedAt);
+    if (range.from && startedAt < Date.parse(range.from)) return false;
+    if (range.to && startedAt > Date.parse(range.to)) return false;
+    return true;
   }
 }
