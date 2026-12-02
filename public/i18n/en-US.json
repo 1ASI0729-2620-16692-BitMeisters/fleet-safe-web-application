@@ -725,6 +725,7 @@
       "loadFailed": "Could not load Fleet Management. Check your connection and try again.",
       "inspectionsFailed": "Could not load the inspection history.",
       "inspectionDetailFailed": "Could not load the inspection.",
+      "inspectionNotOfVehicle": "This inspection does not belong to the selected vehicle.",
       "saveFailed": "Could not complete the request. Check your connection and try again.",
       "invalidVehicle": "Complete every field with valid values.",
       "plateTaken": "The plate is already registered.",

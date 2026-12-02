@@ -64,6 +64,12 @@ export class VehicleInspectionDetail {
     return inspection?.id === this.inspectionId() ? inspection : null;
   });
 
+  /** Whether the loaded inspection was done on another vehicle than the one in the route. */
+  protected readonly ofAnotherVehicle = computed(() => {
+    const inspection = this.inspection();
+    return inspection !== null && inspection.vehicleId !== this.vehicleId();
+  });
+
   protected readonly driver = computed(() => {
     const inspection = this.inspection();
     return inspection ? this.store.driversById().get(inspection.driverId) : undefined;
