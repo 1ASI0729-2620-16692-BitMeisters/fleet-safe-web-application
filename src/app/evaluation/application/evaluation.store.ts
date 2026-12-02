@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { forkJoin, retry } from 'rxjs';
+import { OperationalAuthorization } from '../domain/model/operational-authorization.entity';
 import { LiftBlockCommand } from '../domain/model/lift-block.command';
 import { OperationalStatus } from '../domain/model/operational-status.enum';
+import { ReevaluateVehicleCommand } from '../domain/model/reevaluate-vehicle.command';
 import { VehicleCondition } from '../domain/model/vehicle-condition.entity';
 import { EvaluationApi } from '../infrastructure/evaluation-api';
 
@@ -26,10 +28,9 @@ export class EvaluationStore {
   });
 
   readonly counts = computed(() => {
-    const counts = Object.fromEntries(Object.values(OperationalStatus).map((status) => [status, 0])) as Record<
-      OperationalStatus,
-      number
-    >;
+    const counts = Object.fromEntries(
+      Object.values(OperationalStatus).map((status) => [status, 0]),
+    ) as Record<OperationalStatus, number>;
     for (const condition of this.conditionsSignal()) counts[condition.status]++;
     return counts;
   });
@@ -46,6 +47,12 @@ export class EvaluationStore {
   private readonly liftErrorSignal = signal<string | null>(null);
   /** Translation key of the reason the last block could not be lifted. */
   readonly liftError = this.liftErrorSignal.asReadonly();
+
+  private readonly reevaluatingSignal = signal<boolean>(false);
+  readonly reevaluating = this.reevaluatingSignal.asReadonly();
+
+  private readonly reevaluationErrorSignal = signal<string | null>(null);
+  readonly reevaluationError = this.reevaluationErrorSignal.asReadonly();
 
   load = (): void => {
     this.loadingSignal.set(true);
@@ -70,6 +77,8 @@ export class EvaluationStore {
   filterByStatus = (filter: StatusFilter): void => this.statusFilterSignal.set(filter);
 
   clearLiftError = (): void => this.liftErrorSignal.set(null);
+
+  clearReevaluationError = (): void => this.reevaluationErrorSignal.set(null);
 
   /**
    * Lets a vehicle that is not enabled operate again.
@@ -101,6 +110,39 @@ export class EvaluationStore {
       },
     });
   };
+
+  reevaluate = (
+    command: ReevaluateVehicleCommand,
+    done?: (authorization: OperationalAuthorization) => void,
+    ): void => {
+    if (this.reevaluatingSignal()) return;
+    this.reevaluatingSignal.set(true);
+    this.reevaluationErrorSignal.set(null);
+    this.evaluationApi.reevaluate(command).subscribe({
+        next: (authorization) => {
+          this.conditionsSignal.update((conditions) =>
+              conditions.map((condition) =>
+                  condition.vehicleId === authorization.vehicleId
+                  ? condition.withAuthorization(authorization)
+                    : condition,
+              ),
+            );
+            this.reevaluatingSignal.set(false);
+            done?.(authorization);
+          },
+      error: (error: HttpErrorResponse) => {
+            this.reevaluatingSignal.set(false);
+            this.reevaluationErrorSignal.set(this.reevaluationErrorOf(error));
+          },
+    });
+  };
+
+    private reevaluationErrorOf(error: HttpErrorResponse): string {
+      const detail = error.error?.detail;
+      if ([400, 404, 409].includes(error.status) && typeof detail === 'string' && detail) return detail;
+      if (error.status === 403) return 'evaluation.reevaluate.errors.notAllowed';
+      return 'evaluation.reevaluate.errors.failed';
+    }
 
   private liftErrorKey(status: number): string {
     if (status === 404 || status === 409) return 'evaluation.liftBlock.errors.outdated';

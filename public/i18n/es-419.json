@@ -889,6 +889,21 @@
         "saveFailed": "No se pudo levantar el bloqueo. Revisa tu conexión e inténtalo de nuevo."
       }
     },
+    "reevaluate": {
+      "title": "Reevaluar el vehículo",
+      "description": "Cuando la acción correctiva o la reparación esté completada, recalcula el estado del vehículo.",
+      "button": "Reevaluar",
+      "saving": "Reevaluando…",
+      "newStatus": "Nuevo estado del vehículo",
+      "stillNot": {
+        "NOT_ENABLED": "El vehículo sigue sin habilitar: la evaluación aún encuentra condiciones que bloquean su operación.",
+        "OBSERVED": "El vehículo puede operar, pero la evaluación aún encuentra condiciones por vigilar."
+        },
+      "errors": {
+        "notAllowed": "Solo un supervisor de flota o un administrador puede hacer esto.",
+        "failed": "No se pudo reevaluar el vehículo. Revisa tu conexión e inténtalo de nuevo."
+        }
+      },
     "loading": "Cargando el estado de los vehículos…",
     "empty": "No hay vehículos con este estado.",
     "error": "No se pudo cargar el estado de los vehículos.",

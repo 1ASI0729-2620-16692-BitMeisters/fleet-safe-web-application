@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A supervisor or an administrator reevaluates a vehicle from the detail of an incident once its corrective action or repair is completed, and sees the new status of the vehicle. When the backend refuses, its message is shown in the language of the interface.
+
 ## [0.7.0] - 2026-12-01
 
 ### Added

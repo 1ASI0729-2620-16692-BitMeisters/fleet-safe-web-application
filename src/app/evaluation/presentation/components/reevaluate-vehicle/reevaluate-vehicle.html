@@ -1,0 +1,27 @@
+<div class="reevaluate">
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="store.reevaluating()"
+    (click)="reevaluate()"
+  >
+    <mat-icon aria-hidden="true">fact_check</mat-icon>
+    {{ (store.reevaluating() ? 'evaluation.reevaluate.saving' : 'evaluation.reevaluate.button') | translate }}
+  </button>
+
+  @if (store.reevaluationError(); as message) {
+    <p class="error" role="alert">{{ message | translate }}</p>
+  }
+
+  @if (result(); as authorization) {
+    <div class="result" [class]="authorization.status" role="status">
+      <p>
+        {{ 'evaluation.reevaluate.newStatus' | translate }}:
+        <strong>{{ 'evaluation.status.' + authorization.status | translate }}</strong>
+      </p>
+      @if (authorization.status !== enabled) {
+        <p class="reason">{{ 'evaluation.reevaluate.stillNot.' + authorization.status | translate }}</p>
+      }
+    </div>
+  }
+</div>
