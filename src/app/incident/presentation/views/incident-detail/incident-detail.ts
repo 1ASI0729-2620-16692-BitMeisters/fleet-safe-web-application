@@ -13,6 +13,10 @@ import { IncidentStore } from '../../../application/incident.store';
 import { CompleteRepairCommand } from '../../../domain/model/complete-repair.command';
 import { ResolveIncidentCommand } from '../../../domain/model/resolve-incident.command';
 import { IncidentStatus } from '../../../domain/model/incident-status.enum';
+import { IamStore } from '../../../../iam/application/iam.store';
+import { Role } from '../../../../iam/domain/model/role.enum';
+import { ReevaluateVehicle } from '../../../../evaluation/presentation/components/reevaluate-vehicle/reevaluate-vehicle';
+
 
 /**
  * Displays detailed information about a single incident.
@@ -29,6 +33,7 @@ import { IncidentStatus } from '../../../domain/model/incident-status.enum';
     MatSelectModule,
     ReactiveFormsModule,
     TranslatePipe,
+    ReevaluateVehicle
   ],
   templateUrl: './incident-detail.html',
   styleUrl: './incident-detail.css',
@@ -37,6 +42,10 @@ export class IncidentDetail {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private store = inject(IncidentStore);
+  private readonly canReevaluate = inject(IamStore).hasRole(
+    Role.FLEET_SUPERVISOR,
+    Role.ADMINISTRATOR,
+  );
 
   /**
    * The incident ID from the route.
@@ -62,6 +71,10 @@ export class IncidentDetail {
     const status = this.incident()?.status;
     return status === IncidentStatus.REGISTERED || status === IncidentStatus.IN_REVIEW;
   });
+
+  readonly showReevaluation = computed(
+    () => this.canReevaluate && (this.incident()?.hasCompletedCorrection() ?? false),
+    );
 
   /**
    * Moves the incident from REGISTERED to IN_REVIEW.
