@@ -12,6 +12,7 @@ import { AssignVehicleCommand } from '../domain/model/assign-vehicle.command';
 import { RegisterDriverCommand } from '../domain/model/register-driver.command';
 import { VehicleAssignment } from '../domain/model/vehicle-assignment.entity';
 import { InspectionRange } from '../domain/model/inspection-period';
+import { VehicleEvaluation } from '../domain/model/vehicle-evaluation.entity';
 import { VehicleInspectionSummary } from '../domain/model/vehicle-inspection-summary.entity';
 
 import { CompaniesApiEndpoint } from './companies-api-endpoint';
@@ -19,6 +20,7 @@ import { FleetsApiEndpoint } from './fleets-api-endpoint';
 import { VehiclesApiEndpoint } from './vehicles-api-endpoint';
 import { DriversApiEndpoint } from './drivers-api-endpoint';
 import { VehicleAssignmentsApiEndpoint } from './vehicle-assignments-api-endpoint';
+import { VehicleEvaluationsApiEndpoint } from './vehicle-evaluations-api-endpoint';
 import { VehicleInspectionsApiEndpoint } from './vehicle-inspections-api-endpoint';
 
 @Injectable({
@@ -33,6 +35,7 @@ export class FleetApi extends BaseApi {
   private readonly driversEndpoint = new DriversApiEndpoint(this.http);
   private readonly assignmentsEndpoint = new VehicleAssignmentsApiEndpoint(this.http);
   private readonly vehicleInspectionsEndpoint = new VehicleInspectionsApiEndpoint(this.http);
+  private readonly vehicleEvaluationsEndpoint = new VehicleEvaluationsApiEndpoint(this.http);
 
   getCompanies(): Observable<Company[]> {
     return this.companiesEndpoint.getMine();
@@ -83,6 +86,10 @@ export class FleetApi extends BaseApi {
     range: InspectionRange = {},
   ): Observable<VehicleInspectionSummary[]> {
     return this.vehicleInspectionsEndpoint.getByVehicleId(vehicleId, range);
+  }
+
+  getVehicleEvaluations(vehicleId: string): Observable<VehicleEvaluation[]> {
+    return this.vehicleEvaluationsEndpoint.getByVehicleId(vehicleId);
   }
 
   deleteVehicle(id: string): Observable<void> {

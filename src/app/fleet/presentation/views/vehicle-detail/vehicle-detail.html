@@ -237,6 +237,17 @@
                 <td mat-cell *matCellDef="let inspection">{{ inspection.failedCount }}</td>
               </ng-container>
 
+              <ng-container matColumnDef="evaluation">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.inspectionEvaluation' | translate }}</th>
+                <td mat-cell *matCellDef="let inspection">
+                  @if (evaluationOf(inspection.id); as status) {
+                    <app-vehicle-status-badge [status]="status" />
+                  } @else {
+                    <span class="muted">{{ 'fleet.vehicles.inspectionNotEvaluated' | translate }}</span>
+                  }
+                </td>
+              </ng-container>
+
               <tr mat-header-row *matHeaderRowDef="inspectionColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: inspectionColumns"></tr>
 

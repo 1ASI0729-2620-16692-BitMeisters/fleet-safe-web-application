@@ -75,6 +75,10 @@ export class FleetStore {
   );
   readonly vehicleInspections = this.vehicleInspectionsSignal.asReadonly();
 
+  private readonly inspectionEvaluationsSignal = signal<Record<string, VehicleStatus>>({});
+  /** Status that the evaluation gave to the vehicle, by identifier of the inspection. */
+  readonly inspectionEvaluations = this.inspectionEvaluationsSignal.asReadonly();
+
   private readonly loadingSignal = signal<boolean>(false);
   readonly loading = this.loadingSignal.asReadonly();
 
@@ -260,6 +264,26 @@ export class FleetStore {
           this.inspectionsLoadingSignal.set(false);
         },
       });
+  };
+
+  /**
+   * Loads the status that the evaluation of each inspection of a vehicle gave to it.
+   * @param vehicleId - Identifier of the vehicle.
+   *
+   * @remarks
+   * The inspection history stays useful without these results, so a failure is not published.
+   */
+  loadVehicleEvaluations = (vehicleId: string): void => {
+    this.fleetApi.getVehicleEvaluations(vehicleId).subscribe({
+      next: (evaluations) =>
+        this.inspectionEvaluationsSignal.update((current) => ({
+          ...current,
+          ...Object.fromEntries(
+            evaluations.map((evaluation) => [evaluation.inspectionId, evaluation.status]),
+          ),
+        })),
+      error: () => undefined,
+    });
   };
 
   /**

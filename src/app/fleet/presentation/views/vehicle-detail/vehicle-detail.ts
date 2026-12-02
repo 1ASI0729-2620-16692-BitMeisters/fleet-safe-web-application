@@ -20,6 +20,7 @@ import {
   isInspectionPeriodValid,
   NO_INSPECTION_PERIOD,
 } from '../../../domain/model/inspection-period';
+import { VehicleStatus } from '../../../domain/model/vehicle-status.enum';
 import { VehicleStatusBadge } from '../../components/vehicle-status-badge/vehicle-status-badge';
 
 /**
@@ -113,6 +114,7 @@ export class VehicleDetail {
     'okCount',
     'observedCount',
     'failedCount',
+    'evaluation',
   ];
 
   constructor() {
@@ -122,6 +124,7 @@ export class VehicleDetail {
         untracked(() => {
           this.resetPeriod();
           this.loadInspections(id);
+          this.store.loadVehicleEvaluations(id);
         });
       }
     });
@@ -166,6 +169,14 @@ export class VehicleDetail {
    */
   protected driverLicense(driverId: string): string {
     return this.store.driversById().get(driverId)?.licenseNumber ?? '';
+  }
+
+  /**
+   * Gives the status that the evaluation gave to the vehicle for an inspection, if it was evaluated.
+   * @param inspectionId - Identifier of the inspection.
+   */
+  protected evaluationOf(inspectionId: string): VehicleStatus | undefined {
+    return this.store.inspectionEvaluations()[inspectionId];
   }
 
   /**
