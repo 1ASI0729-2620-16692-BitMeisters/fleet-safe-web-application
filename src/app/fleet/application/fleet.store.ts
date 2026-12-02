@@ -3,6 +3,8 @@ import { forkJoin, Observable, retry } from 'rxjs';
 
 import { Notifier } from '../../shared/application/notifier';
 
+import { Inspection } from '../../inspection/domain/model/inspection.entity';
+
 import { FleetApi } from '../infrastructure/fleet-api';
 import { FleetRequestError } from '../infrastructure/fleet-request-error';
 
@@ -78,6 +80,16 @@ export class FleetStore {
   private readonly inspectionEvaluationsSignal = signal<Record<string, VehicleStatus>>({});
   /** Status that the evaluation gave to the vehicle, by identifier of the inspection. */
   readonly inspectionEvaluations = this.inspectionEvaluationsSignal.asReadonly();
+
+  private readonly inspectionDetailSignal = signal<Inspection | null>(null);
+  /** Inspection opened from the history of a vehicle, with its results. */
+  readonly inspectionDetail = this.inspectionDetailSignal.asReadonly();
+
+  private readonly inspectionDetailLoadingSignal = signal<boolean>(false);
+  readonly inspectionDetailLoading = this.inspectionDetailLoadingSignal.asReadonly();
+
+  private readonly inspectionDetailErrorSignal = signal<string | null>(null);
+  readonly inspectionDetailError = this.inspectionDetailErrorSignal.asReadonly();
 
   private readonly loadingSignal = signal<boolean>(false);
   readonly loading = this.loadingSignal.asReadonly();
@@ -262,6 +274,30 @@ export class FleetStore {
         error: () => {
           this.inspectionsErrorSignal.set('fleet.errors.inspectionsFailed');
           this.inspectionsLoadingSignal.set(false);
+        },
+      });
+  };
+
+  /**
+   * Loads an inspection of the history with its results, observations and photos.
+   * @param inspectionId - Identifier of the inspection.
+   */
+  loadInspectionDetail = (inspectionId: string): void => {
+    this.inspectionDetailSignal.set(null);
+    this.inspectionDetailLoadingSignal.set(true);
+    this.inspectionDetailErrorSignal.set(null);
+
+    this.fleetApi
+      .getInspectionDetail(inspectionId)
+      .pipe(retry(2))
+      .subscribe({
+        next: (inspection) => {
+          this.inspectionDetailSignal.set(inspection);
+          this.inspectionDetailLoadingSignal.set(false);
+        },
+        error: () => {
+          this.inspectionDetailErrorSignal.set('fleet.errors.inspectionDetailFailed');
+          this.inspectionDetailLoadingSignal.set(false);
         },
       });
   };

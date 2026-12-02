@@ -248,6 +248,17 @@
                 </td>
               </ng-container>
 
+              <ng-container matColumnDef="open">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let inspection">
+                  <a
+                    mat-button
+                    [routerLink]="['/fleet/vehicles', current.id, 'inspections', inspection.id]">
+                    {{ 'fleet.vehicles.inspectionOpen' | translate }}
+                  </a>
+                </td>
+              </ng-container>
+
               <tr mat-header-row *matHeaderRowDef="inspectionColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: inspectionColumns"></tr>
 

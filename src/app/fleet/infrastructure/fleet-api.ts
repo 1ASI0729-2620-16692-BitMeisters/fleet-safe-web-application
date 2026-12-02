@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { BaseApi } from '../../shared/infrastructure/base-api';
+import { InspectionApi } from '../../inspection/infrastructure/inspection-api';
+import { Inspection } from '../../inspection/domain/model/inspection.entity';
 
 import { Company } from '../domain/model/company.entity';
 import { Fleet } from '../domain/model/fleet.entity';
@@ -28,6 +30,7 @@ import { VehicleInspectionsApiEndpoint } from './vehicle-inspections-api-endpoin
 })
 export class FleetApi extends BaseApi {
   private readonly http = inject(HttpClient);
+  private readonly inspectionApi = inject(InspectionApi);
 
   private readonly companiesEndpoint = new CompaniesApiEndpoint(this.http);
   private readonly fleetsEndpoint = new FleetsApiEndpoint(this.http);
@@ -86,6 +89,16 @@ export class FleetApi extends BaseApi {
     range: InspectionRange = {},
   ): Observable<VehicleInspectionSummary[]> {
     return this.vehicleInspectionsEndpoint.getByVehicleId(vehicleId, range);
+  }
+
+  /**
+   * Gets an inspection with every result, observation and photo it has.
+   *
+   * @remarks
+   * The record is read from the Pre-Operational Inspection context; Fleet Management only shows it.
+   */
+  getInspectionDetail(inspectionId: string): Observable<Inspection> {
+    return this.inspectionApi.getInspection(inspectionId);
   }
 
   getVehicleEvaluations(vehicleId: string): Observable<VehicleEvaluation[]> {

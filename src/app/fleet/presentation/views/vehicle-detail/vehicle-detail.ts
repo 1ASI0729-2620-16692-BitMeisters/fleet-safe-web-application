@@ -115,6 +115,7 @@ export class VehicleDetail {
     'observedCount',
     'failedCount',
     'evaluation',
+    'open',
   ];
 
   constructor() {

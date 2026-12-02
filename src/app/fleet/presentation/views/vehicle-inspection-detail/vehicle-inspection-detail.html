@@ -1,0 +1,143 @@
+<section class="detail" aria-labelledby="inspection-detail-title">
+  <header class="heading">
+    <a
+      mat-icon-button
+      [routerLink]="['/fleet/vehicles', vehicleId()]"
+      [attr.aria-label]="'fleet.inspectionDetail.back' | translate"
+    >
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+
+    <h1 id="inspection-detail-title">{{ 'fleet.titles.inspectionDetail' | translate }}</h1>
+  </header>
+
+  @if (store.inspectionDetailError(); as errorKey) {
+    <div class="state state-error" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ errorKey | translate }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        {{ 'fleet.states.retry' | translate }}
+      </button>
+    </div>
+  } @else if (inspection(); as current) {
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title class="plate">{{ vehicle()?.plate }}</mat-card-title>
+        <mat-card-subtitle>{{ vehicle()?.brand }} {{ vehicle()?.model }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <dl class="facts">
+          <div class="fact">
+            <dt>{{ 'fleet.vehicles.inspectionDate' | translate }}</dt>
+            <dd>{{ current.startedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+
+          @if (current.completedAt) {
+            <div class="fact">
+              <dt>{{ 'fleet.inspectionDetail.completed' | translate }}</dt>
+              <dd>{{ current.completedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+          }
+
+          <div class="fact">
+            <dt>{{ 'fleet.vehicles.inspectionStatus' | translate }}</dt>
+            <dd>{{ 'fleet.inspectionStatus.' + current.status | translate }}</dd>
+          </div>
+
+          <div class="fact">
+            <dt>{{ 'fleet.assignments.driver' | translate }}</dt>
+            <dd>
+              {{ driver()?.licenseNumber ?? ('fleet.assignments.unknownDriver' | translate) }}
+            </dd>
+          </div>
+
+          <div class="fact">
+            <dt>{{ 'fleet.vehicles.odometer' | translate }}</dt>
+            <dd>{{ current.odometer | number }} km</dd>
+          </div>
+
+          <div class="fact">
+            <dt>{{ 'fleet.vehicles.inspectionEvaluation' | translate }}</dt>
+            <dd>
+              @if (evaluation(); as status) {
+                <app-vehicle-status-badge [status]="status" />
+              } @else {
+                <span class="muted">{{ 'fleet.vehicles.inspectionNotEvaluated' | translate }}</span>
+              }
+            </dd>
+          </div>
+        </dl>
+
+        <div class="counts">
+          <article class="OK">
+            <strong>{{ okCount() }}</strong
+            >{{ 'fleet.vehicles.inspectionCompliant' | translate }}
+          </article>
+          <article class="OBSERVED">
+            <strong>{{ observedCount() }}</strong
+            >{{ 'fleet.vehicles.inspectionObserved' | translate }}
+          </article>
+          <article class="FAIL">
+            <strong>{{ failedCount() }}</strong
+            >{{ 'fleet.vehicles.inspectionFailed' | translate }}
+          </article>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ 'fleet.inspectionDetail.items' | translate }}</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if (results().length === 0) {
+          <p class="empty">{{ 'fleet.inspectionDetail.noItems' | translate }}</p>
+        } @else {
+          <ul class="results">
+            @for (entry of results(); track entry.id) {
+              <li class="result" [class]="entry.result">
+                <div class="result-head">
+                  <strong>{{ entry.itemName }}</strong>
+                  <span class="result-value">
+                    {{ 'fleet.inspectionResult.' + entry.result | translate }}
+                  </span>
+                </div>
+
+                @for (observation of entry.observations; track observation.id) {
+                  <p class="note">{{ observation.description }}</p>
+                  @if (observation.evidences.length > 0) {
+                    <ul class="photos">
+                      @for (evidence of observation.evidences; track evidence.id) {
+                        <li>
+                          <a [href]="evidence.fileUrl" target="_blank" rel="noopener">
+                            <img
+                              [src]="evidence.fileUrl"
+                              [alt]="
+                                'fleet.inspectionDetail.photoOf'
+                                  | translate: { item: entry.itemName }
+                              "
+                            />
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              </li>
+            }
+          </ul>
+        }
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <div class="state" role="status" aria-live="polite">
+      <mat-progress-spinner
+        mode="indeterminate"
+        diameter="40"
+        [attr.aria-label]="'fleet.states.loading' | translate"
+      />
+    </div>
+  }
+</section>
