@@ -554,7 +554,8 @@
       "vehicleDetail": "Vehicle details",
       "drivers": "Drivers",
       "assignments": "Vehicle assignments",
-      "newDriver": "Register driver"
+      "newDriver": "Register driver",
+      "inspectionDetail": "Inspection details"
     },
     "states": {
       "loading": "Loading…",
@@ -605,7 +606,20 @@
       "inspectionDate": "Started",
       "inspectionStatus": "Inspection status",
       "odometer": "Odometer",
-      "assign": "Assign to a driver"
+      "assign": "Assign to a driver",
+      "inspectionFilter": "Filter by dates",
+      "inspectionFilterFrom": "From",
+      "inspectionFilterTo": "To",
+      "inspectionFilterApply": "Filter",
+      "inspectionFilterClear": "Clear",
+      "inspectionPeriodInvalid": "The start date cannot be after the end date.",
+      "noInspectionsInPeriod": "There are no inspections in this period.",
+      "inspectionCompliant": "Compliant",
+      "inspectionObserved": "Observed",
+      "inspectionFailed": "Failed",
+      "inspectionEvaluation": "Result",
+      "inspectionNotEvaluated": "Not evaluated",
+      "inspectionOpen": "View details"
     },
     "validation": {
       "required": "This field is required.",
@@ -666,6 +680,18 @@
       "IN_PROGRESS": "In progress",
       "COMPLETED": "Completed"
     },
+    "inspectionResult": {
+      "OK": "Compliant",
+      "OBSERVED": "Observed",
+      "FAIL": "Failed"
+    },
+    "inspectionDetail": {
+      "back": "Back to the vehicle",
+      "completed": "Completed",
+      "items": "Checked items",
+      "noItems": "This inspection has no results yet.",
+      "photoOf": "Photo of {{item}}"
+    },
     "vehicleTypes": {
       "THIN": "Thin",
       "MEDIUM": "Medium",
@@ -698,6 +724,7 @@
     "errors": {
       "loadFailed": "Could not load Fleet Management. Check your connection and try again.",
       "inspectionsFailed": "Could not load the inspection history.",
+      "inspectionDetailFailed": "Could not load the inspection.",
       "saveFailed": "Could not complete the request. Check your connection and try again.",
       "invalidVehicle": "Complete every field with valid values.",
       "plateTaken": "The plate is already registered.",

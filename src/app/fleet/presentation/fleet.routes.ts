@@ -11,6 +11,11 @@ const vehicleForm = () => import('./views/vehicle-form/vehicle-form').then((m) =
 const vehicleDetail = () =>
   import('./views/vehicle-detail/vehicle-detail').then((m) => m.VehicleDetail);
 
+const vehicleInspectionDetail = () =>
+  import('./views/vehicle-inspection-detail/vehicle-inspection-detail').then(
+    (m) => m.VehicleInspectionDetail,
+  );
+
 const driverList = () => import('./views/driver-list/driver-list').then((m) => m.DriverList);
 
 const driverForm = () => import('./views/driver-form/driver-form').then((m) => m.DriverForm);
@@ -34,6 +39,11 @@ const views: Routes = [
   { path: 'vehicles', loadComponent: vehicleList, title: 'fleet.titles.vehicles' },
   { path: 'vehicles/new', loadComponent: vehicleForm, title: 'fleet.titles.newVehicle' },
   { path: 'vehicles/:id/edit', loadComponent: vehicleForm, title: 'fleet.titles.editVehicle' },
+  {
+    path: 'vehicles/:id/inspections/:inspectionId',
+    loadComponent: vehicleInspectionDetail,
+    title: 'fleet.titles.inspectionDetail',
+  },
   { path: 'vehicles/:id', loadComponent: vehicleDetail, title: 'fleet.titles.vehicleDetail' },
   { path: 'drivers', loadComponent: driverList, title: 'fleet.titles.drivers' },
   { path: 'drivers/new', loadComponent: driverForm, title: 'fleet.titles.newDriver' },

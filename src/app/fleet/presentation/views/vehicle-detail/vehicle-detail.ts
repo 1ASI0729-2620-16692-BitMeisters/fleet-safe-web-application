@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -7,11 +7,20 @@ import { map } from 'rxjs';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 
 import { FleetStore } from '../../../application/fleet.store';
+import {
+  hasInspectionPeriod,
+  InspectionPeriod,
+  isInspectionPeriodValid,
+  NO_INSPECTION_PERIOD,
+} from '../../../domain/model/inspection-period';
+import { VehicleStatus } from '../../../domain/model/vehicle-status.enum';
 import { VehicleStatusBadge } from '../../components/vehicle-status-badge/vehicle-status-badge';
 
 /**
@@ -27,7 +36,9 @@ import { VehicleStatusBadge } from '../../components/vehicle-status-badge/vehicl
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
+    MatFormFieldModule,
     MatIconModule,
+    MatInputModule,
     MatProgressSpinnerModule,
     MatTableModule,
     VehicleStatusBadge,
@@ -80,16 +91,77 @@ export class VehicleDetail {
     () => this.vehicleId() in this.store.vehicleInspections(),
   );
 
+  protected readonly periodFrom = signal('');
+  protected readonly periodTo = signal('');
+  private readonly appliedPeriod = signal<InspectionPeriod>(NO_INSPECTION_PERIOD);
+
+  protected readonly periodValid = computed(() =>
+    isInspectionPeriodValid({ from: this.periodFrom(), to: this.periodTo() }),
+  );
+
+  protected readonly periodApplied = computed(() => hasInspectionPeriod(this.appliedPeriod()));
+
+  protected readonly canClearPeriod = computed(
+    () => this.periodApplied() || this.periodFrom() !== '' || this.periodTo() !== '',
+  );
+
   protected readonly assignmentColumns = ['driver', 'assignedFrom', 'assignedTo', 'state'];
-  protected readonly inspectionColumns = ['startedAt', 'status', 'odometer', 'driver'];
+  protected readonly inspectionColumns = [
+    'startedAt',
+    'status',
+    'odometer',
+    'driver',
+    'okCount',
+    'observedCount',
+    'failedCount',
+    'evaluation',
+    'open',
+  ];
 
   constructor() {
     effect(() => {
       const id = this.vehicleId();
       if (id) {
-        untracked(() => this.store.loadVehicleInspections(id));
+        untracked(() => {
+          this.resetPeriod();
+          this.loadInspections(id);
+          this.store.loadVehicleEvaluations(id);
+        });
       }
     });
+  }
+
+  /**
+   * Loads the inspections of the vehicle that started within the period in force.
+   * @param vehicleId - Identifier of the vehicle.
+   */
+  protected loadInspections(vehicleId: string): void {
+    this.store.loadVehicleInspections(vehicleId, this.appliedPeriod());
+  }
+
+  /**
+   * Narrows the inspection history to the days chosen in the filter.
+   * @param event - Submission of the filter.
+   */
+  protected applyPeriod(event: Event): void {
+    event.preventDefault();
+    if (!this.periodValid()) return;
+    this.appliedPeriod.set({ from: this.periodFrom(), to: this.periodTo() });
+    this.loadInspections(this.vehicleId());
+  }
+
+  /** Removes the filter and shows every inspection of the vehicle again. */
+  protected clearPeriod(): void {
+    this.resetPeriod();
+    this.loadInspections(this.vehicleId());
+  }
+
+  /**
+   * Reads the day typed in a date field.
+   * @param event - Input event of the field.
+   */
+  protected dayOf(event: Event): string {
+    return (event.target as HTMLInputElement).value;
   }
 
   /**
@@ -101,10 +173,24 @@ export class VehicleDetail {
   }
 
   /**
+   * Gives the status that the evaluation gave to the vehicle for an inspection, if it was evaluated.
+   * @param inspectionId - Identifier of the inspection.
+   */
+  protected evaluationOf(inspectionId: string): VehicleStatus | undefined {
+    return this.store.inspectionEvaluations()[inspectionId];
+  }
+
+  /**
    * Answers whether an assignment is in force today.
    * @param assignmentId - Identifier of the assignment.
    */
   protected isCurrent(assignmentId: string): boolean {
     return this.activeAssignment()?.id === assignmentId;
+  }
+
+  private resetPeriod(): void {
+    this.periodFrom.set('');
+    this.periodTo.set('');
+    this.appliedPeriod.set(NO_INSPECTION_PERIOD);
   }
 }

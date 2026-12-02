@@ -18,6 +18,7 @@ export const environment = {
   backendInspectionItemsEndpointPath: '/inspection-items',
   backendDocumentTypesEndpointPath: '/document-types',
   backendOperationalStatusesEndpointPath: '/operational-statuses',
+  backendEvaluationsEndpointPath: '/evaluations',
   backendBlockLiftsEndpointPath: '/block-lifts',
   backendPlansEndpointPath: '/plans',
   backendSubscriptionsEndpointPath: '/subscriptions',

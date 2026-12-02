@@ -3,6 +3,8 @@ import { forkJoin, Observable, retry } from 'rxjs';
 
 import { Notifier } from '../../shared/application/notifier';
 
+import { Inspection } from '../../inspection/domain/model/inspection.entity';
+
 import { FleetApi } from '../infrastructure/fleet-api';
 import { FleetRequestError } from '../infrastructure/fleet-request-error';
 
@@ -11,6 +13,11 @@ import { Company } from '../domain/model/company.entity';
 import { Driver } from '../domain/model/driver.entity';
 import { EndVehicleAssignmentCommand } from '../domain/model/end-vehicle-assignment.command';
 import { Fleet } from '../domain/model/fleet.entity';
+import {
+  InspectionPeriod,
+  inspectionRangeOf,
+  NO_INSPECTION_PERIOD,
+} from '../domain/model/inspection-period';
 import { RegisterDriverCommand } from '../domain/model/register-driver.command';
 import { RegisterVehicleCommand } from '../domain/model/register-vehicle.command';
 import { UpdateVehicleCommand } from '../domain/model/update-vehicle.command';
@@ -69,6 +76,20 @@ export class FleetStore {
     {},
   );
   readonly vehicleInspections = this.vehicleInspectionsSignal.asReadonly();
+
+  private readonly inspectionEvaluationsSignal = signal<Record<string, VehicleStatus>>({});
+  /** Status that the evaluation gave to the vehicle, by identifier of the inspection. */
+  readonly inspectionEvaluations = this.inspectionEvaluationsSignal.asReadonly();
+
+  private readonly inspectionDetailSignal = signal<Inspection | null>(null);
+  /** Inspection opened from the history of a vehicle, with its results. */
+  readonly inspectionDetail = this.inspectionDetailSignal.asReadonly();
+
+  private readonly inspectionDetailLoadingSignal = signal<boolean>(false);
+  readonly inspectionDetailLoading = this.inspectionDetailLoadingSignal.asReadonly();
+
+  private readonly inspectionDetailErrorSignal = signal<string | null>(null);
+  readonly inspectionDetailError = this.inspectionDetailErrorSignal.asReadonly();
 
   private readonly loadingSignal = signal<boolean>(false);
   readonly loading = this.loadingSignal.asReadonly();
@@ -228,13 +249,18 @@ export class FleetStore {
   /**
    * Loads the inspections performed on a vehicle, newest first.
    * @param vehicleId - Identifier of the vehicle.
+   * @param period - Local days that narrow the inspections by the time they started. All of them
+   * when it is not given.
    */
-  loadVehicleInspections = (vehicleId: string): void => {
+  loadVehicleInspections = (
+    vehicleId: string,
+    period: InspectionPeriod = NO_INSPECTION_PERIOD,
+  ): void => {
     this.inspectionsLoadingSignal.set(true);
     this.inspectionsErrorSignal.set(null);
 
     this.fleetApi
-      .getVehicleInspections(vehicleId)
+      .getVehicleInspections(vehicleId, inspectionRangeOf(period))
       .pipe(retry(2))
       .subscribe({
         next: (summaries) => {
@@ -250,6 +276,50 @@ export class FleetStore {
           this.inspectionsLoadingSignal.set(false);
         },
       });
+  };
+
+  /**
+   * Loads an inspection of the history with its results, observations and photos.
+   * @param inspectionId - Identifier of the inspection.
+   */
+  loadInspectionDetail = (inspectionId: string): void => {
+    this.inspectionDetailSignal.set(null);
+    this.inspectionDetailLoadingSignal.set(true);
+    this.inspectionDetailErrorSignal.set(null);
+
+    this.fleetApi
+      .getInspectionDetail(inspectionId)
+      .pipe(retry(2))
+      .subscribe({
+        next: (inspection) => {
+          this.inspectionDetailSignal.set(inspection);
+          this.inspectionDetailLoadingSignal.set(false);
+        },
+        error: () => {
+          this.inspectionDetailErrorSignal.set('fleet.errors.inspectionDetailFailed');
+          this.inspectionDetailLoadingSignal.set(false);
+        },
+      });
+  };
+
+  /**
+   * Loads the status that the evaluation of each inspection of a vehicle gave to it.
+   * @param vehicleId - Identifier of the vehicle.
+   *
+   * @remarks
+   * The inspection history stays useful without these results, so a failure is not published.
+   */
+  loadVehicleEvaluations = (vehicleId: string): void => {
+    this.fleetApi.getVehicleEvaluations(vehicleId).subscribe({
+      next: (evaluations) =>
+        this.inspectionEvaluationsSignal.update((current) => ({
+          ...current,
+          ...Object.fromEntries(
+            evaluations.map((evaluation) => [evaluation.inspectionId, evaluation.status]),
+          ),
+        })),
+      error: () => undefined,
+    });
   };
 
   /**
