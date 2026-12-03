@@ -619,7 +619,18 @@
       "inspectionFailed": "En falla",
       "inspectionEvaluation": "Resultado",
       "inspectionNotEvaluated": "Sin evaluar",
-      "inspectionOpen": "Ver detalle"
+      "inspectionOpen": "Ver detalle",
+      "incidentHistory": "Historial de incidencias",
+      "noIncidents": "Este vehículo no tiene incidencias registradas.",
+      "incidentDate": "Reportada el",
+      "incidentDescription": "Descripción",
+      "incidentSeverity": "Severidad",
+      "incidentStatus": "Estado",
+      "incidentFollowUp": "Seguimiento",
+      "incidentFollowUpCounts": "{{actions}} acciones correctivas · {{repairs}} reparaciones",
+      "incidentResolution": "Resolución",
+      "incidentUnresolved": "Aún sin resolver",
+      "incidentOpen": "Ver incidencia"
     },
     "validation": {
       "required": "Este campo es obligatorio.",
@@ -744,7 +755,8 @@
       "driverAlreadyRegistered": "Esta cuenta de usuario ya está registrada como conductor.",
       "driverUserNotFound": "La cuenta de usuario no existe.",
       "notAllowed": "Solo un supervisor de flota o un administrador puede hacer esto.",
-      "assignmentOutdated": "El vehículo, el conductor o la asignación cambiaron mientras tanto. Se actualizaron los datos; revísalos e inténtalo de nuevo."
+      "assignmentOutdated": "El vehículo, el conductor o la asignación cambiaron mientras tanto. Se actualizaron los datos; revísalos e inténtalo de nuevo.",
+      "incidentsFailed": "No se pudo cargar el historial de incidencias."
     }
   },
   "documents": {

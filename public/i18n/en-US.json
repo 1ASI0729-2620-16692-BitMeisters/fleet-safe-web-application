@@ -619,7 +619,18 @@
       "inspectionFailed": "Failed",
       "inspectionEvaluation": "Result",
       "inspectionNotEvaluated": "Not evaluated",
-      "inspectionOpen": "View details"
+      "inspectionOpen": "View details",
+      "incidentHistory": "Incident history",
+      "noIncidents": "This vehicle has no registered incidents.",
+      "incidentDate": "Reported on",
+      "incidentDescription": "Description",
+      "incidentSeverity": "Severity",
+      "incidentStatus": "Status",
+      "incidentFollowUp": "Follow-up",
+      "incidentFollowUpCounts": "{{actions}} corrective actions · {{repairs}} repairs",
+      "incidentResolution": "Resolution",
+      "incidentUnresolved": "Not resolved yet",
+      "incidentOpen": "View incident"
     },
     "validation": {
       "required": "This field is required.",
@@ -744,7 +755,8 @@
       "driverAlreadyRegistered": "This user account is already registered as a driver.",
       "driverUserNotFound": "The user account does not exist.",
       "notAllowed": "Only a fleet supervisor or an administrator can do this.",
-      "assignmentOutdated": "The vehicle, the driver or the assignment changed in the meantime. The data was refreshed; review it and try again."
+      "assignmentOutdated": "The vehicle, the driver or the assignment changed in the meantime. The data was refreshed; review it and try again.",
+      "incidentsFailed": "Could not load the incident history."
     }
   },
   "documents": {
