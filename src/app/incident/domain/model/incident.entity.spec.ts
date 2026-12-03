@@ -26,7 +26,7 @@ const repair = (status: RepairStatus) =>
     status,
   });
 
-const incident = (props: { correctiveActions?: CorrectiveAction[]; repairs?: Repair[] }) =>
+const incident = (props: { status?: IncidentStatus; correctiveActions?: CorrectiveAction[]; repairs?: Repair[];}) =>
   new Incident({
     id: 'incident-1',
     vehicleId: 'vehicle-1',
@@ -34,10 +34,11 @@ const incident = (props: { correctiveActions?: CorrectiveAction[]; repairs?: Rep
     origin: IncidentOrigin.OPERATION,
     description: 'Brakes failing',
     severity: IncidentSeverity.HIGH,
-    status: IncidentStatus.IN_REVIEW,
+      status: props.status ?? IncidentStatus.IN_REVIEW,
     reportedBy: 'user-1',
     reportedAt: '2026-11-30T09:00:00Z',
-    ...props,
+    correctiveActions: props.correctiveActions,
+    repairs: props.repairs,
   });
 
 describe('Incident', () => {
@@ -65,6 +66,20 @@ describe('Incident', () => {
       expect(incident({ repairs: [repair(RepairStatus.COMPLETED)] }).hasCompletedCorrection()).toBe(
         true,
       );
+    });
+  });
+  describe('allowed status changes (US29)', () => {
+    it('can only move to review while it is registered', () => {
+      expect(incident({ status: IncidentStatus.REGISTERED }).canMoveToReview()).toBe(true);
+      expect(incident({ status: IncidentStatus.IN_REVIEW }).canMoveToReview()).toBe(false);
+      expect(incident({ status: IncidentStatus.RESOLVED }).canMoveToReview()).toBe(false);
+      expect(incident({ status: IncidentStatus.CLOSED }).canMoveToReview()).toBe(false);
+    });
+    it('can only be resolved while it is in review', () => {
+      expect(incident({ status: IncidentStatus.REGISTERED }).canBeResolved()).toBe(false);
+      expect(incident({ status: IncidentStatus.IN_REVIEW }).canBeResolved()).toBe(true);
+      expect(incident({ status: IncidentStatus.RESOLVED }).canBeResolved()).toBe(false);
+      expect(incident({ status: IncidentStatus.CLOSED }).canBeResolved()).toBe(false);
     });
   });
 });
