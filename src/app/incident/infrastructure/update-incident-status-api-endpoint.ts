@@ -6,6 +6,7 @@ import { IncidentAssembler } from './incident-assembler';
 import { IncidentResource } from './incidents-response';
 import { UpdateIncidentStatusRequest } from './update-incident-status.request';
 import { ErrorHandlingEnabledBaseType } from '../../shared/infrastructure/error-handling-enabled-base-type';
+import { failWithDetail } from './incident-request-error';
 
 const updateIncidentStatusApiEndpointUrl =
   `${environment.backendApiBaseUrl}${environment.backendIncidentsEndpointPath}`;
@@ -30,7 +31,7 @@ export class UpdateIncidentStatusApiEndpoint extends ErrorHandlingEnabledBaseTyp
 
     return this.http.patch<IncidentResource>(url, request).pipe(
       map((response) => this.assembler.toEntityFromResource(response)),
-      catchError(this.handleError('Failed to update incident status')),
+      catchError(failWithDetail('Failed to update incident status')),
     );
   };
 }
