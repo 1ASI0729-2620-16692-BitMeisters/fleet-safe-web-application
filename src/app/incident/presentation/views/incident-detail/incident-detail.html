@@ -45,20 +45,20 @@
         </div>
         <mat-divider></mat-divider>
         <p class="description">{{ incident.description }}</p>
-        @if (isOpen()) {
-          @if (incident.status === 'REGISTERED') {
-            <div class="resolve">
-              <button
-                mat-stroked-button
-                color="primary"
-                [disabled]="loading()"
-                (click)="moveToReview()"
-              >
-                {{ 'incident.move-to-review' | translate }}
-              </button>
-            </div>
-          }
+        @if (canMoveToReview()) {
+          <div class="resolve">
+            <button
+              mat-stroked-button
+              color="primary"
+              [disabled]="loading()"
+              (click)="moveToReview()"
+            >
+              {{ 'incident.move-to-review' | translate }}
+            </button>
+          </div>
+        }
 
+        @if (canResolve()) {
           <div class="resolve">
             <mat-form-field>
               <mat-label>{{ 'incident.resolution.label' | translate }}</mat-label>
@@ -77,7 +77,7 @@
               {{ 'incident.resolve' | translate }}
             </button>
           </div>
-        } @else if (incident.resolutionType) {
+        }  @if (incident.resolutionType) {
           <p class="meta">
             {{ 'incident.resolution.' + incident.resolutionType | translate }} ·
             {{ incident.resolvedAt | date: 'dd/MM/yyyy HH:mm' }}

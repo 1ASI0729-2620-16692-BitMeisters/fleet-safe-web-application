@@ -6,6 +6,7 @@ import { ResolveIncidentCommand } from '../domain/model/resolve-incident.command
 import { ResolveIncidentResource, ResolveIncidentResponse } from './resolve-incident-response';
 import { Incident } from '../domain/model/incident.entity';
 import { ErrorHandlingEnabledBaseType } from '../../shared/infrastructure/error-handling-enabled-base-type';
+import { failWithDetail } from './incident-request-error';
 
 const resolveIncidentApiEndpointUrl = `${environment.backendApiBaseUrl}${environment.backendIncidentsEndpointPath}`;
 
@@ -37,7 +38,7 @@ export class ResolveIncidentApiEndpoint extends ErrorHandlingEnabledBaseType {
       map((response) =>
         this.assembler.toEntityFromResource(this.assembler.toResourceFromResponse(response)),
       ),
-      catchError(this.handleError('Failed to resolve incident')),
+      catchError(failWithDetail('Failed to resolve incident')),
     );
   };
 }
