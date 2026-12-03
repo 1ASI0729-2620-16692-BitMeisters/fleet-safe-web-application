@@ -556,7 +556,8 @@
       "drivers": "Drivers",
       "assignments": "Vehicle assignments",
       "newDriver": "Register driver",
-      "inspectionDetail": "Inspection details"
+      "inspectionDetail": "Inspection details",
+      "report": "Fleet report"
     },
     "states": {
       "loading": "Loading…",
@@ -733,7 +734,38 @@
       "back": "Back",
       "viewVehicles": "View vehicles",
       "viewDrivers": "View drivers",
-      "manageAssignments": "Manage assignments"
+      "manageAssignments": "Manage assignments",
+      "viewReport": "View report"
+    },
+    "report": {
+      "title": "Fleet report",
+      "subtitle": "Status of the vehicles and documents about to expire, to review or share.",
+      "generatedOn": "Generated on {{date}}",
+      "fleet": "Fleet",
+      "allFleets": "All fleets",
+      "print": "Print",
+      "download": "Download",
+      "totals": {
+        "title": "Totals by status",
+        "total": "Total vehicles",
+        "vehicles": "Vehicles"
+      },
+      "notEnabled": {
+        "title": "Vehicles that are not enabled",
+        "vehicle": "Vehicle",
+        "empty": "There are no vehicles that are not enabled."
+      },
+      "expiring": {
+        "title": "Documents about to expire",
+        "type": "Document type",
+        "number": "Number",
+        "expiresOn": "Expires",
+        "daysLeft": "Days left",
+        "empty": "There are no documents about to expire."
+      },
+      "errors": {
+        "documentsFailed": "The documents about to expire could not be loaded. Check your connection and try again."
+      }
     },
     "notifications": {
       "vehicleRegistered": "Vehicle {{plate}} registered.",
@@ -923,12 +955,12 @@
       "stillNot": {
         "NOT_ENABLED": "The vehicle is still not enabled: the evaluation still finds conditions that block its operation.",
         "OBSERVED": "The vehicle can operate, but the evaluation still finds conditions to watch."
-        },
+      },
       "errors": {
         "notAllowed": "Only a fleet supervisor or an administrator can do this.",
         "failed": "The vehicle could not be reevaluated. Check your connection and try again."
-        }
-      },
+      }
+    },
     "loading": "Loading the status of the vehicles…",
     "empty": "No vehicles with this status.",
     "error": "The status of the vehicles could not be loaded.",

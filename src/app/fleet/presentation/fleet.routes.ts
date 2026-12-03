@@ -16,6 +16,9 @@ const vehicleInspectionDetail = () =>
     (m) => m.VehicleInspectionDetail,
   );
 
+const fleetReport = () =>
+  import('./views/fleet-report/fleet-report').then((m) => m.FleetReportView);
+
 const driverList = () => import('./views/driver-list/driver-list').then((m) => m.DriverList);
 
 const driverForm = () => import('./views/driver-form/driver-form').then((m) => m.DriverForm);
@@ -45,6 +48,7 @@ const views: Routes = [
     title: 'fleet.titles.inspectionDetail',
   },
   { path: 'vehicles/:id', loadComponent: vehicleDetail, title: 'fleet.titles.vehicleDetail' },
+  { path: 'report', loadComponent: fleetReport, title: 'fleet.titles.report' },
   { path: 'drivers', loadComponent: driverList, title: 'fleet.titles.drivers' },
   { path: 'drivers/new', loadComponent: driverForm, title: 'fleet.titles.newDriver' },
   { path: 'assignments', loadComponent: vehicleAssignment, title: 'fleet.titles.assignments' },

@@ -7,6 +7,11 @@ import { VehicleInspectionSummary } from '../domain/model/vehicle-inspection-sum
 import { VehicleStatus } from '../domain/model/vehicle-status.enum';
 import { FleetApi } from '../infrastructure/fleet-api';
 import { FleetStore } from './fleet.store';
+import { DocumentType } from '../../vehicle-documentation/domain/model/document-type.entity';
+import {
+  VehicleDocument,
+  localDate,
+} from '../../vehicle-documentation/domain/model/vehicle-document.entity';
 
 describe('FleetStore refresh', () => {
   const api = {
@@ -232,5 +237,82 @@ describe('FleetStore inspection history', () => {
     expect(store.inspectionDetail()).toBe(current);
     expect(store.inspectionDetailError()).toBeNull();
     expect(store.inspectionDetailLoading()).toBe(false);
+  });
+});
+describe('FleetStore report documents', () => {
+  const api = {
+    getCompanies: vi.fn(),
+      getFleets: vi.fn(),
+      getVehicles: vi.fn(),
+      getDrivers: vi.fn(),
+      getVehicleAssignments: vi.fn(),
+      getVehicleDocuments: vi.fn(),
+      getDocumentTypes: vi.fn(),
+  };
+  const inDays = (days: number) => localDate(new Date(Date.now() + days * 86_400_000));
+  const document = (id: string, expirationDate: string) =>
+    new VehicleDocument({
+        id,
+        vehicleId: 'vehicle-1',
+        documentTypeId: 'type-1',
+        number: `DOC-${id}`,
+        issueDate: '2025-01-01',
+        expirationDate,
+        fileUrl: '',
+        createdAt: '2025-01-01T00:00:00Z',
+        updatedAt: '2025-01-01T00:00:00Z',
+    });
+  const soat = new DocumentType({
+      id: 'type-1',
+      code: 'SOAT',
+      name: 'SOAT',
+      description: '',
+      isRequired: true,
+      isActive: true,
+  });
+  function createStore(): FleetStore {
+    TestBed.configureTestingModule({
+        providers: [
+          { provide: FleetApi, useValue: api },
+          { provide: Notifier, useValue: {} },
+        ],
+    });
+    return TestBed.inject(FleetStore);
+  }
+  beforeEach(() => {
+    vi.resetAllMocks();
+    for (const request of [
+      api.getCompanies,
+      api.getFleets,
+      api.getVehicles,
+      api.getDrivers,
+      api.getVehicleAssignments,
+    ]) {
+      request.mockReturnValue(of([]));
+    }
+    api.getDocumentTypes.mockReturnValue(of([soat]));
+  });
+  it('keeps only the documents that are about to expire, with the name of their type', () => {
+    api.getVehicleDocuments.mockReturnValue(
+      of([document('valid', inDays(200)), document('soon', inDays(10)), document('expired', inDays(-5))]),
+    );
+    const store = createStore();
+
+    store.loadReportDocuments();
+
+    expect(store.expiringDocuments().map((item) => item.id)).toEqual(['soon']);
+    expect(store.documentTypeNames().get('type-1')).toBe('SOAT');
+    expect(store.reportDocumentsError()).toBeNull();
+    expect(store.reportDocumentsLoading()).toBe(false);
+  });
+  it('reports that the documents could not be loaded without affecting the rest of the data', () => {
+    api.getVehicleDocuments.mockReturnValue(throwError(() => new Error('boom')));
+    const store = createStore();
+
+    store.loadReportDocuments();
+
+    expect(store.reportDocumentsError()).toBe('fleet.report.errors.documentsFailed');
+    expect(store.error()).toBeNull();
+    expect(store.reportDocumentsLoading()).toBe(false);
   });
 });

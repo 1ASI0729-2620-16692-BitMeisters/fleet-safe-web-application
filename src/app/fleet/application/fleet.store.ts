@@ -2,12 +2,11 @@ import { computed, inject, Injectable, Signal, signal } from '@angular/core';
 import { forkJoin, Observable, retry, Subscription } from 'rxjs';
 
 import { Notifier } from '../../shared/application/notifier';
-
 import { Inspection } from '../../inspection/domain/model/inspection.entity';
-
+import { DocumentStatus } from '../../vehicle-documentation/domain/model/document-status.enum';
 import { FleetApi } from '../infrastructure/fleet-api';
 import { FleetRequestError } from '../infrastructure/fleet-request-error';
-
+import { ExpiringDocumentSource } from '../domain/model/fleet-report';
 import { AssignVehicleCommand } from '../domain/model/assign-vehicle.command';
 import { Company } from '../domain/model/company.entity';
 import { Driver } from '../domain/model/driver.entity';
@@ -108,6 +107,20 @@ export class FleetStore {
 
   private readonly inspectionDetailErrorSignal = signal<string | null>(null);
   readonly inspectionDetailError = this.inspectionDetailErrorSignal.asReadonly();
+
+  private readonly expiringDocumentsSignal = signal<ExpiringDocumentSource[]>([]);
+  /** Documents of every vehicle that are about to expire, for the fleet report (US36). */
+  readonly expiringDocuments = this.expiringDocumentsSignal.asReadonly();
+
+  private readonly documentTypeNamesSignal = signal<ReadonlyMap<string, string>>(new Map());
+  /** Name of each document type, by identifier. */
+  readonly documentTypeNames = this.documentTypeNamesSignal.asReadonly();
+
+  private readonly reportDocumentsLoadingSignal = signal<boolean>(false);
+  readonly reportDocumentsLoading = this.reportDocumentsLoadingSignal.asReadonly();
+
+  private readonly reportDocumentsErrorSignal = signal<string | null>(null);
+  readonly reportDocumentsError = this.reportDocumentsErrorSignal.asReadonly();
 
   private readonly loadingSignal = signal<boolean>(false);
   readonly loading = this.loadingSignal.asReadonly();
@@ -266,6 +279,45 @@ export class FleetStore {
 
   /** Request of the history of each vehicle that is still on its way. */
   private readonly inspectionsRequests = new Map<string, Subscription>();
+
+  /**
+   * Loads the documents that are about to expire, which Vehicle Documentation owns, for the fleet
+   * report (US36).
+   *
+   * @remarks
+   * It is apart from {@link FleetStore.load}, so the rest of Fleet Management keeps working when
+   * the documents cannot be read.
+   * */
+  loadReportDocuments = (): void => {
+    this.reportDocumentsLoadingSignal.set(true);
+    this.reportDocumentsErrorSignal.set(null);
+    forkJoin({
+        documents: this.fleetApi.getVehicleDocuments(),
+        types: this.fleetApi.getDocumentTypes(),
+    })
+      .pipe(retry(2))
+      .subscribe({
+          next: ({ documents, types }) => {
+            this.expiringDocumentsSignal.set(
+              documents
+                .filter((document) => document.recalculateStatus() === DocumentStatus.EXPIRING)
+                .map((document) => ({
+                    id: document.id,
+                    vehicleId: document.vehicleId,
+                    documentTypeId: document.documentTypeId,
+                    number: document.number,
+                    expirationDate: document.expirationDate,
+                })),
+            );
+            this.documentTypeNamesSignal.set(new Map(types.map((type) => [type.id, type.name])));
+            this.reportDocumentsLoadingSignal.set(false);
+            },
+          error: () => {
+            this.reportDocumentsErrorSignal.set('fleet.report.errors.documentsFailed');
+            this.reportDocumentsLoadingSignal.set(false);
+            },
+      });
+  };
 
   /**
    * Loads the inspections performed on a vehicle, newest first.

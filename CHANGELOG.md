@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The administrator pays the first month of the Premium plan with the payment form of Stripe, in test mode, before the company is subscribed.
 - A supervisor or an administrator reevaluates a vehicle from the detail of an incident once its corrective action or repair is completed, and sees the new status of the vehicle. When the backend refuses, its message is shown in the language of the interface.
 - The administrator pays the Premium plan with the payment form of Stripe, in test mode, before the company is subscribed; the Free plan is still subscribed without payment.
+- A supervisor or an administrator opens the fleet report from Fleet Management: the vehicles by status, the vehicles that are not enabled and the documents about to expire. It can be limited to one fleet, printed or downloaded as a CSV file.
 ### Changed
 - The detail of an incident offers only the actions its status allows: moving it to review while it is registered and resolving it only while it is in review.
 - When the backend refuses a change of status, its message is shown in the language of the interface and the incident is loaded again if it changed in the meantime.

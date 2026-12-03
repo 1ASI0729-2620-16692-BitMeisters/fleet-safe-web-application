@@ -85,6 +85,22 @@
       </mat-card-actions>
     </mat-card>
 
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>
+          {{ 'fleet.report.title' | translate }}
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        {{ store.vehicleStatusSummary().NOT_ENABLED }} {{ 'fleet.status.NOT_ENABLED' | translate }}
+      </mat-card-content>
+      <mat-card-actions>
+      <a mat-button routerLink="/fleet/report">
+        {{ 'fleet.actions.viewReport' | translate }}
+      </a>
+    </mat-card-actions>
+    </mat-card>
+
   </div>
 
   <section class="overview" aria-labelledby="fleet-overview-title">
