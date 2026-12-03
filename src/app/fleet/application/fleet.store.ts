@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, Signal, signal } from '@angular/core';
-import { forkJoin, Observable, retry } from 'rxjs';
+import { forkJoin, Observable, retry, Subscription } from 'rxjs';
 
 import { Notifier } from '../../shared/application/notifier';
 
@@ -246,20 +246,28 @@ export class FleetStore {
       });
   };
 
+  /** Request of the history of each vehicle that is still on its way. */
+  private readonly inspectionsRequests = new Map<string, Subscription>();
+
   /**
    * Loads the inspections performed on a vehicle, newest first.
    * @param vehicleId - Identifier of the vehicle.
    * @param period - Local days that narrow the inspections by the time they started. All of them
    * when it is not given.
+   *
+   * @remarks
+   * A new request for the same vehicle cancels the previous one, so only the last period applied
+   * updates the history.
    */
   loadVehicleInspections = (
     vehicleId: string,
     period: InspectionPeriod = NO_INSPECTION_PERIOD,
   ): void => {
+    this.inspectionsRequests.get(vehicleId)?.unsubscribe();
     this.inspectionsLoadingSignal.set(true);
     this.inspectionsErrorSignal.set(null);
 
-    this.fleetApi
+    const request = this.fleetApi
       .getVehicleInspections(vehicleId, inspectionRangeOf(period))
       .pipe(retry(2))
       .subscribe({
@@ -276,18 +284,27 @@ export class FleetStore {
           this.inspectionsLoadingSignal.set(false);
         },
       });
+    this.inspectionsRequests.set(vehicleId, request);
   };
+
+  /** Request of the inspection detail that is still on its way. */
+  private inspectionDetailRequest?: Subscription;
 
   /**
    * Loads an inspection of the history with its results, observations and photos.
    * @param inspectionId - Identifier of the inspection.
+   *
+   * @remarks
+   * A new request cancels the previous one, so a late answer for an inspection that is no longer
+   * open never replaces the one being shown.
    */
   loadInspectionDetail = (inspectionId: string): void => {
+    this.inspectionDetailRequest?.unsubscribe();
     this.inspectionDetailSignal.set(null);
     this.inspectionDetailLoadingSignal.set(true);
     this.inspectionDetailErrorSignal.set(null);
 
-    this.fleetApi
+    this.inspectionDetailRequest = this.fleetApi
       .getInspectionDetail(inspectionId)
       .pipe(retry(2))
       .subscribe({

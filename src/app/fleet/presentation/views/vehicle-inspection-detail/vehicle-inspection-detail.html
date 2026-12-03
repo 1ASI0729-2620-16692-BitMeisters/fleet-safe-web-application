@@ -19,6 +19,14 @@
         {{ 'fleet.states.retry' | translate }}
       </button>
     </div>
+  } @else if (ofAnotherVehicle()) {
+    <div class="state state-error" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ 'fleet.errors.inspectionNotOfVehicle' | translate }}</span>
+      <a mat-stroked-button [routerLink]="['/fleet/vehicles', vehicleId()]">
+        {{ 'fleet.inspectionDetail.back' | translate }}
+      </a>
+    </div>
   } @else if (inspection(); as current) {
     <mat-card appearance="outlined">
       <mat-card-header>
