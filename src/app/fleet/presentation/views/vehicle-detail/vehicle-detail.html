@@ -128,6 +128,68 @@
 
     <mat-card appearance="outlined">
       <mat-card-header>
+        <mat-card-title>{{ 'fleet.vehicles.statusHistory' | translate }}</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if (store.statusChangesError(); as errorKey) {
+          <div class="state state-error" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>
+            <span>{{ errorKey | translate }}</span>
+            <button mat-stroked-button type="button" (click)="store.loadVehicleStatusChanges(current.id)">
+              {{ 'fleet.states.retry' | translate }}
+            </button>
+          </div>
+        } @else if (!statusChangesRequested()) {
+          <div class="state" role="status" aria-live="polite">
+            <mat-progress-spinner
+              mode="indeterminate"
+              diameter="32"
+              [attr.aria-label]="'fleet.states.loading' | translate"
+            />
+          </div>
+        } @else if (statusChanges().length === 0) {
+          <p class="empty" role="status">{{ 'fleet.vehicles.noStatusChanges' | translate }}</p>
+        } @else {
+          <ol class="timeline" [attr.aria-label]="'fleet.vehicles.statusHistory' | translate">
+            @for (change of statusChanges(); track change.id) {
+              <li class="timeline-item">
+                <div class="timeline-head">
+                  <app-vehicle-status-badge [status]="change.status" />
+                  <span class="timeline-origin">
+                    {{ 'fleet.vehicles.statusChangeOrigin.' + change.origin | translate }}
+                  </span>
+                  <time class="muted" [attr.datetime]="change.changedAt">
+                    {{ change.changedAt | date: 'dd/MM/yyyy HH:mm' }}
+                  </time>
+                </div>
+                @if (change.previousStatus; as previous) {
+                  <p class="timeline-detail">
+                    {{ 'fleet.vehicles.statusChangeFrom' | translate }}
+                    {{ 'fleet.status.' + previous | translate }}
+                  </p>
+                }
+                @if (change.reason) {
+                  <p class="timeline-detail">
+                    {{ 'fleet.vehicles.statusChangeReason' | translate }}: {{ change.reason }}
+                  </p>
+                }
+                @if (change.inspectionId && change.origin !== 'BLOCK_LIFT') {
+                  <a
+                    mat-button
+                    [routerLink]="['/fleet/vehicles', current.id, 'inspections', change.inspectionId]">
+                    {{ 'fleet.vehicles.statusChangeInspection' | translate }}
+                  </a>
+                }
+              </li>
+            }
+          </ol>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
         <mat-card-title>{{ 'fleet.vehicles.inspectionHistory' | translate }}</mat-card-title>
       </mat-card-header>
 

@@ -91,6 +91,14 @@ export class VehicleDetail {
     () => this.vehicleId() in this.store.vehicleInspections(),
   );
 
+  protected readonly statusChanges = computed(
+    () => this.store.vehicleStatusChanges()[this.vehicleId()] ?? [],
+  );
+
+  protected readonly statusChangesRequested = computed(
+    () => this.vehicleId() in this.store.vehicleStatusChanges(),
+  );
+
   protected readonly incidents = computed(
     () => this.store.vehicleIncidents()[this.vehicleId()] ?? [],
   );
@@ -144,6 +152,7 @@ export class VehicleDetail {
           this.loadInspections(id);
           this.store.loadVehicleEvaluations(id);
           this.store.loadVehicleIncidents(id);
+          this.store.loadVehicleStatusChanges(id);
         });
       }
     });
