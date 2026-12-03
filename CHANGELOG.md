@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A supervisor or an administrator sees, in the detail of a vehicle, its incident history from the latest report to the oldest, with the severity, status, follow-up and resolution of each incident, and opens any of them.
+
 ## [0.8.0] - 2026-12-02
 
 ### Added
