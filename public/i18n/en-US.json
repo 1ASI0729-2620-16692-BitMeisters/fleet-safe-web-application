@@ -521,6 +521,7 @@
     "error": {
       "loadFailed": "Could not load incidents. Check your connection and try again.",
       "notFound": "Incident not found.",
+      "notAllowed": "Only a fleet supervisor or an administrator can change the status of an incident.",
       "vehicle-required": "Vehicle is required",
       "type-required": "Incident type is required",
       "description-required": "Description is required",
