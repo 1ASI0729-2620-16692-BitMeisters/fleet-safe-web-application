@@ -67,7 +67,7 @@ describe('FleetStore status history', () => {
       'lift',
       'first',
     ]);
-    expect(store.statusChangesError()).toBeNull();
+    expect(store.statusChangesErrors()['vehicle-1']).toBeUndefined();
   });
 
   it('publishes a message when the history cannot be loaded', () => {
@@ -76,7 +76,7 @@ describe('FleetStore status history', () => {
 
     store.loadVehicleStatusChanges('vehicle-1');
 
-    expect(store.statusChangesError()).toBe('fleet.errors.statusChangesFailed');
+    expect(store.statusChangesErrors()['vehicle-1']).toBe('fleet.errors.statusChangesFailed');
   });
 
   it('ignores the late answer of a previous request', () => {
@@ -91,5 +91,18 @@ describe('FleetStore status history', () => {
     first.next([change('stale', StatusChangeOrigin.INSPECTION)]);
 
     expect(store.vehicleStatusChanges()['vehicle-1'].map((item) => item.id)).toEqual(['latest']);
+  });
+
+  it('keeps the failure of a vehicle out of the history of another one', () => {
+    const late = new Subject<never>();
+    api.getVehicleStatusChanges.mockReturnValueOnce(late).mockReturnValueOnce(of([]));
+    const store = createStore();
+
+    store.loadVehicleStatusChanges('vehicle-a');
+    store.loadVehicleStatusChanges('vehicle-b');
+    late.error(new Error('offline'));
+
+    expect(store.statusChangesErrors()['vehicle-a']).toBe('fleet.errors.statusChangesFailed');
+    expect(store.statusChangesErrors()['vehicle-b']).toBeUndefined();
   });
 });
