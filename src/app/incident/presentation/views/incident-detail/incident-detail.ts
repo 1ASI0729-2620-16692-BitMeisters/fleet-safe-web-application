@@ -33,7 +33,7 @@ import { ReevaluateVehicle } from '../../../../evaluation/presentation/component
     MatSelectModule,
     ReactiveFormsModule,
     TranslatePipe,
-    ReevaluateVehicle
+    ReevaluateVehicle,
   ],
   templateUrl: './incident-detail.html',
   styleUrl: './incident-detail.css',
@@ -42,10 +42,7 @@ export class IncidentDetail {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private store = inject(IncidentStore);
-  private readonly canReevaluate = inject(IamStore).hasRole(
-    Role.FLEET_SUPERVISOR,
-    Role.ADMINISTRATOR,
-  );
+  private readonly canManage = inject(IamStore).hasRole(Role.FLEET_SUPERVISOR, Role.ADMINISTRATOR);
 
   /**
    * The incident ID from the route.
@@ -67,20 +64,23 @@ export class IncidentDetail {
 
   readonly resolutionType = new FormControl<string | null>(null, [Validators.required]);
 
-  readonly isOpen = computed(() => {
-    const status = this.incident()?.status;
-    return status === IncidentStatus.REGISTERED || status === IncidentStatus.IN_REVIEW;
-  });
+  readonly canMoveToReview = computed(
+    () => this.canManage && (this.incident()?.canMoveToReview() ?? false),
+  );
+
+  readonly canResolve = computed(
+    () => this.canManage && (this.incident()?.canBeResolved() ?? false),
+  );
 
   readonly showReevaluation = computed(
-    () => this.canReevaluate && (this.incident()?.hasCompletedCorrection() ?? false),
-    );
+    () => this.canManage && (this.incident()?.hasCompletedCorrection() ?? false),
+  );
 
   /**
    * Moves the incident from REGISTERED to IN_REVIEW.
    */
   async moveToReview(): Promise<void> {
-    if (this.incident()?.status !== IncidentStatus.REGISTERED) return;
+    if (!this.canMoveToReview()) return;
 
     await this.store.updateIncidentStatus(this.incidentId());
   }
@@ -96,7 +96,7 @@ export class IncidentDetail {
   }
 
   async resolve(): Promise<void> {
-    if (this.resolutionType.invalid) return;
+    if (!this.canResolve() || this.resolutionType.invalid) return;
 
     await this.store.resolveIncident(
       new ResolveIncidentCommand({
