@@ -11,6 +11,7 @@ import { AddIncidentFollowUpCommand } from '../domain/model/add-incident-follow-
 import { ResolveIncidentCommand } from '../domain/model/resolve-incident.command';
 import { IncidentVehicle } from '../domain/model/incident-vehicle.entity';
 import { IncidentInspection } from '../domain/model/incident-inspection.entity';
+import { IncidentRequestError } from '../infrastructure/incident-request-error';
 
 /**
  * Holds incident application state and coordinates incident management behavior.
@@ -121,6 +122,7 @@ export class IncidentStore {
     operation: Promise<T>,
     fallback: string,
     onSuccess: (result: T) => void | Promise<void>,
+    onFailure?: (error: unknown) => void | Promise<void>,
   ): Promise<boolean> => {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
@@ -131,10 +133,16 @@ export class IncidentStore {
       return true;
     } catch (error) {
       this.errorSignal.set(this.formatError(error, fallback));
+      await onFailure?.(error);
       return false;
     } finally {
       this.loadingSignal.set(false);
     }
+  };
+
+  private reloadIfOutdated = async (id: string, error: unknown): Promise<void> => {
+    if (error instanceof IncidentRequestError && error.status === 409)
+      await this.reloadIncident(id);
   };
 
   /**
@@ -233,6 +241,7 @@ export class IncidentStore {
           incidents.map((item) => (item.id === updated.id ? updated : item)),
         );
       },
+      (error) => this.reloadIfOutdated(incidentId, error),
     );
 
   /**
@@ -329,6 +338,7 @@ export class IncidentStore {
       async (updated) => {
         await this.reloadIncident(updated.id);
       },
+      (error) => this.reloadIfOutdated(command.incidentId, error),
     );
 
   /**
@@ -338,6 +348,11 @@ export class IncidentStore {
    * @returns Normalized message.
    */
   private formatError = (error: unknown, fallback: string): string => {
+    if (error instanceof IncidentRequestError) {
+      if (error.detail && [400, 404, 409].includes(error.status)) return error.detail;
+      if (error.status === 403) return 'incident.error.notAllowed';
+      if (error.status === 404) return 'incident.error.notFound';
+    }
     const message = error instanceof Error ? error.message : '';
 
     if (message.includes('Resource not found')) {

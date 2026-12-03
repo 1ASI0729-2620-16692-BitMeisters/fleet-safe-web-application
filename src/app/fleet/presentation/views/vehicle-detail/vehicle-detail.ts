@@ -91,6 +91,30 @@ export class VehicleDetail {
     () => this.vehicleId() in this.store.vehicleInspections(),
   );
 
+  protected readonly statusChangesError = computed(
+    () => this.store.statusChangesErrors()[this.vehicleId()] ?? null,
+  );
+
+  protected readonly incidentsError = computed(
+    () => this.store.incidentsErrors()[this.vehicleId()] ?? null,
+  );
+
+  protected readonly statusChanges = computed(
+    () => this.store.vehicleStatusChanges()[this.vehicleId()] ?? [],
+  );
+
+  protected readonly statusChangesRequested = computed(
+    () => this.vehicleId() in this.store.vehicleStatusChanges(),
+  );
+
+  protected readonly incidents = computed(
+    () => this.store.vehicleIncidents()[this.vehicleId()] ?? [],
+  );
+
+  protected readonly incidentsRequested = computed(
+    () => this.vehicleId() in this.store.vehicleIncidents(),
+  );
+
   protected readonly periodFrom = signal('');
   protected readonly periodTo = signal('');
   private readonly appliedPeriod = signal<InspectionPeriod>(NO_INSPECTION_PERIOD);
@@ -117,6 +141,15 @@ export class VehicleDetail {
     'evaluation',
     'open',
   ];
+  protected readonly incidentColumns = [
+    'reportedAt',
+    'description',
+    'severity',
+    'status',
+    'actions',
+    'resolution',
+    'open',
+  ];
 
   constructor() {
     effect(() => {
@@ -126,6 +159,8 @@ export class VehicleDetail {
           this.resetPeriod();
           this.loadInspections(id);
           this.store.loadVehicleEvaluations(id);
+          this.store.loadVehicleIncidents(id);
+          this.store.loadVehicleStatusChanges(id);
         });
       }
     });

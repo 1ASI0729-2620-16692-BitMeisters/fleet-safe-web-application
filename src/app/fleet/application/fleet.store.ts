@@ -1,13 +1,12 @@
 import { computed, inject, Injectable, Signal, signal } from '@angular/core';
-import { forkJoin, Observable, retry } from 'rxjs';
+import { forkJoin, Observable, retry, Subscription } from 'rxjs';
 
 import { Notifier } from '../../shared/application/notifier';
-
 import { Inspection } from '../../inspection/domain/model/inspection.entity';
-
+import { DocumentStatus } from '../../vehicle-documentation/domain/model/document-status.enum';
 import { FleetApi } from '../infrastructure/fleet-api';
 import { FleetRequestError } from '../infrastructure/fleet-request-error';
-
+import { ExpiringDocumentSource } from '../domain/model/fleet-report';
 import { AssignVehicleCommand } from '../domain/model/assign-vehicle.command';
 import { Company } from '../domain/model/company.entity';
 import { Driver } from '../domain/model/driver.entity';
@@ -23,7 +22,9 @@ import { RegisterVehicleCommand } from '../domain/model/register-vehicle.command
 import { UpdateVehicleCommand } from '../domain/model/update-vehicle.command';
 import type { VehicleAssignment } from '../domain/model/vehicle-assignment.entity';
 import { VehicleAssignmentPolicy } from '../domain/model/vehicle-assignment.policy';
+import { VehicleIncidentSummary } from '../domain/model/vehicle-incident-summary.entity';
 import { VehicleInspectionSummary } from '../domain/model/vehicle-inspection-summary.entity';
+import { VehicleStatusChange } from '../domain/model/vehicle-status-change.entity';
 import { VehicleStatus } from '../domain/model/vehicle-status.enum';
 import { Vehicle } from '../domain/model/vehicle.entity';
 
@@ -81,6 +82,22 @@ export class FleetStore {
   /** Status that the evaluation gave to the vehicle, by identifier of the inspection. */
   readonly inspectionEvaluations = this.inspectionEvaluationsSignal.asReadonly();
 
+  private readonly vehicleIncidentsSignal = signal<Record<string, VehicleIncidentSummary[]>>({});
+  /** Incident history of each vehicle that was opened, from the latest report to the oldest. */
+  readonly vehicleIncidents = this.vehicleIncidentsSignal.asReadonly();
+
+  private readonly incidentsErrorsSignal = signal<Record<string, string>>({});
+  /** Translation key of the error that the incident history of each vehicle raised, if any. */
+  readonly incidentsErrors = this.incidentsErrorsSignal.asReadonly();
+
+  private readonly vehicleStatusChangesSignal = signal<Record<string, VehicleStatusChange[]>>({});
+  /** Status history of each vehicle that was opened, most recent change first. */
+  readonly vehicleStatusChanges = this.vehicleStatusChangesSignal.asReadonly();
+
+  private readonly statusChangesErrorsSignal = signal<Record<string, string>>({});
+  /** Translation key of the error that the status history of each vehicle raised, if any. */
+  readonly statusChangesErrors = this.statusChangesErrorsSignal.asReadonly();
+
   private readonly inspectionDetailSignal = signal<Inspection | null>(null);
   /** Inspection opened from the history of a vehicle, with its results. */
   readonly inspectionDetail = this.inspectionDetailSignal.asReadonly();
@@ -90,6 +107,20 @@ export class FleetStore {
 
   private readonly inspectionDetailErrorSignal = signal<string | null>(null);
   readonly inspectionDetailError = this.inspectionDetailErrorSignal.asReadonly();
+
+  private readonly expiringDocumentsSignal = signal<ExpiringDocumentSource[]>([]);
+  /** Documents of every vehicle that are about to expire, for the fleet report (US36). */
+  readonly expiringDocuments = this.expiringDocumentsSignal.asReadonly();
+
+  private readonly documentTypeNamesSignal = signal<ReadonlyMap<string, string>>(new Map());
+  /** Name of each document type, by identifier. */
+  readonly documentTypeNames = this.documentTypeNamesSignal.asReadonly();
+
+  private readonly reportDocumentsLoadingSignal = signal<boolean>(false);
+  readonly reportDocumentsLoading = this.reportDocumentsLoadingSignal.asReadonly();
+
+  private readonly reportDocumentsErrorSignal = signal<string | null>(null);
+  readonly reportDocumentsError = this.reportDocumentsErrorSignal.asReadonly();
 
   private readonly loadingSignal = signal<boolean>(false);
   readonly loading = this.loadingSignal.asReadonly();
@@ -246,20 +277,67 @@ export class FleetStore {
       });
   };
 
+  /** Request of the history of each vehicle that is still on its way. */
+  private readonly inspectionsRequests = new Map<string, Subscription>();
+
+  /**
+   * Loads the documents that are about to expire, which Vehicle Documentation owns, for the fleet
+   * report (US36).
+   *
+   * @remarks
+   * It is apart from {@link FleetStore.load}, so the rest of Fleet Management keeps working when
+   * the documents cannot be read.
+   * */
+  loadReportDocuments = (): void => {
+    this.reportDocumentsLoadingSignal.set(true);
+    this.reportDocumentsErrorSignal.set(null);
+    forkJoin({
+        documents: this.fleetApi.getVehicleDocuments(),
+        types: this.fleetApi.getDocumentTypes(),
+    })
+      .pipe(retry(2))
+      .subscribe({
+          next: ({ documents, types }) => {
+            this.expiringDocumentsSignal.set(
+              documents
+                .filter((document) => document.recalculateStatus() === DocumentStatus.EXPIRING)
+                .map((document) => ({
+                    id: document.id,
+                    vehicleId: document.vehicleId,
+                    documentTypeId: document.documentTypeId,
+                    number: document.number,
+                    expirationDate: document.expirationDate,
+                })),
+            );
+            this.documentTypeNamesSignal.set(new Map(types.map((type) => [type.id, type.name])));
+            this.reportDocumentsLoadingSignal.set(false);
+            },
+          error: () => {
+            this.reportDocumentsErrorSignal.set('fleet.report.errors.documentsFailed');
+            this.reportDocumentsLoadingSignal.set(false);
+            },
+      });
+  };
+
   /**
    * Loads the inspections performed on a vehicle, newest first.
    * @param vehicleId - Identifier of the vehicle.
    * @param period - Local days that narrow the inspections by the time they started. All of them
    * when it is not given.
+   *
+   * @remarks
+   * A new request for the same vehicle cancels the previous one, so only the last period applied
+   * updates the history.
    */
   loadVehicleInspections = (
     vehicleId: string,
     period: InspectionPeriod = NO_INSPECTION_PERIOD,
   ): void => {
+    this.inspectionsRequests.get(vehicleId)?.unsubscribe();
     this.inspectionsLoadingSignal.set(true);
     this.inspectionsErrorSignal.set(null);
 
-    this.fleetApi
+    const request = this.fleetApi
       .getVehicleInspections(vehicleId, inspectionRangeOf(period))
       .pipe(retry(2))
       .subscribe({
@@ -276,18 +354,27 @@ export class FleetStore {
           this.inspectionsLoadingSignal.set(false);
         },
       });
+    this.inspectionsRequests.set(vehicleId, request);
   };
+
+  /** Request of the inspection detail that is still on its way. */
+  private inspectionDetailRequest?: Subscription;
 
   /**
    * Loads an inspection of the history with its results, observations and photos.
    * @param inspectionId - Identifier of the inspection.
+   *
+   * @remarks
+   * A new request cancels the previous one, so a late answer for an inspection that is no longer
+   * open never replaces the one being shown.
    */
   loadInspectionDetail = (inspectionId: string): void => {
+    this.inspectionDetailRequest?.unsubscribe();
     this.inspectionDetailSignal.set(null);
     this.inspectionDetailLoadingSignal.set(true);
     this.inspectionDetailErrorSignal.set(null);
 
-    this.fleetApi
+    this.inspectionDetailRequest = this.fleetApi
       .getInspectionDetail(inspectionId)
       .pipe(retry(2))
       .subscribe({
@@ -320,6 +407,85 @@ export class FleetStore {
         })),
       error: () => undefined,
     });
+  };
+
+  /** Number of the latest incident history request of each vehicle. */
+  private readonly incidentsRequests = new Map<string, number>();
+
+  /**
+   * Loads the incidents reported for a vehicle, from the latest report to the oldest (US31).
+   * @param vehicleId - Identifier of the vehicle.
+   *
+   * @remarks
+   * Only the answer to the latest request of the vehicle updates its history, so a late answer
+   * never replaces a newer one.
+   */
+  loadVehicleIncidents = (vehicleId: string): void => {
+    const requestNumber = (this.incidentsRequests.get(vehicleId) ?? 0) + 1;
+    this.incidentsRequests.set(vehicleId, requestNumber);
+    const isLatest = () => this.incidentsRequests.get(vehicleId) === requestNumber;
+    this.incidentsErrorsSignal.update((current) => {
+      const { [vehicleId]: _cleared, ...others } = current;
+      return others;
+    });
+
+    this.fleetApi
+      .getVehicleIncidents(vehicleId)
+      .pipe(retry(2))
+      .subscribe({
+        next: (summaries) => {
+          if (!isLatest()) return;
+          this.vehicleIncidentsSignal.update((current) => ({ ...current, [vehicleId]: summaries }));
+        },
+        error: () => {
+          if (!isLatest()) return;
+          this.incidentsErrorsSignal.update((current) => ({
+            ...current,
+            [vehicleId]: 'fleet.errors.incidentsFailed',
+          }));
+        },
+      });
+  };
+
+  /** Number of the latest status history request of each vehicle. */
+  private readonly statusChangesRequests = new Map<string, number>();
+
+  /**
+   * Loads the changes of the operational status of a vehicle, most recent first (US37).
+   * @param vehicleId - Identifier of the vehicle.
+   *
+   * @remarks
+   * Only the answer to the latest request of the vehicle updates its history, so a late answer
+   * never replaces a newer one.
+   */
+  loadVehicleStatusChanges = (vehicleId: string): void => {
+    const requestNumber = (this.statusChangesRequests.get(vehicleId) ?? 0) + 1;
+    this.statusChangesRequests.set(vehicleId, requestNumber);
+    const isLatest = () => this.statusChangesRequests.get(vehicleId) === requestNumber;
+    this.statusChangesErrorsSignal.update((current) => {
+      const { [vehicleId]: _cleared, ...others } = current;
+      return others;
+    });
+
+    this.fleetApi
+      .getVehicleStatusChanges(vehicleId)
+      .pipe(retry(2))
+      .subscribe({
+        next: (changes) => {
+          if (!isLatest()) return;
+          this.vehicleStatusChangesSignal.update((current) => ({
+            ...current,
+            [vehicleId]: changes,
+          }));
+        },
+        error: () => {
+          if (!isLatest()) return;
+          this.statusChangesErrorsSignal.update((current) => ({
+            ...current,
+            [vehicleId]: 'fleet.errors.statusChangesFailed',
+          }));
+        },
+      });
   };
 
   /**

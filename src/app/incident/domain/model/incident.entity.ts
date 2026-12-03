@@ -208,6 +208,14 @@ export class Incident implements BaseEntity {
     this.#status = IncidentStatus.RESOLVED;
   }
 
+  canMoveToReview(): boolean {
+    return this.#status === IncidentStatus.REGISTERED;
+  }
+
+  canBeResolved(): boolean {
+    return this.#status === IncidentStatus.IN_REVIEW;
+  }
+
   hasCompletedCorrection(): boolean {
     return (
       this.#correctiveActions.length > 0 || this.#repairs.some((repair) => repair.isFinished())

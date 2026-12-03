@@ -7,11 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-02
+
+### Added
+- A supervisor or an administrator opens the report of a fleet from its overview, with the status of each vehicle, its open incidents and its documents about to expire, and prints it or downloads it as CSV.
+- The detail of an incident offers only the status changes it allows, and shows the reason when the backend refuses one.
+- A supervisor or an administrator sees, in the detail of a vehicle, the history of its status, most recent first: each change shows the new status, the one before, whether it came from an inspection, a reevaluation or a lifted block, and the reason of a lifted block.
+- A supervisor or an administrator sees, in the detail of a vehicle, its incident history from the latest report to the oldest, with the severity, status, follow-up and resolution of each incident, and opens any of them.
+
+### Fixed
+- The inspection history of a vehicle shows the period that was applied last, even when an earlier search answers later.
+- A past inspection that is no longer open does not replace the one being shown when it answers late.
+- The inspection history keeps only the inspections that started between the chosen dates, both days included.
+- A past inspection is shown only under its own vehicle; opening it under another vehicle shows a message with a link back.
+
 ## [0.8.0] - 2026-12-02
 
 ### Added
 - The administrator pays the first month of the Premium plan with the payment form of Stripe, in test mode, before the company is subscribed.
 - A supervisor or an administrator reevaluates a vehicle from the detail of an incident once its corrective action or repair is completed, and sees the new status of the vehicle. When the backend refuses, its message is shown in the language of the interface.
+- The administrator pays the Premium plan with the payment form of Stripe, in test mode, before the company is subscribed; the Free plan is still subscribed without payment.
+- A supervisor or an administrator opens the fleet report from Fleet Management: the vehicles by status, the vehicles that are not enabled and the documents about to expire. It can be limited to one fleet, printed or downloaded as a CSV file.
+### Changed
+- The detail of an incident offers only the actions its status allows: moving it to review while it is registered and resolving it only while it is in review.
+- When the backend refuses a change of status, its message is shown in the language of the interface and the incident is loaded again if it changed in the meantime.
+
 
 ## [0.7.0] - 2026-12-01
 

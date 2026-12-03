@@ -521,6 +521,7 @@
     "error": {
       "loadFailed": "No se pudieron cargar las incidencias. Revisa tu conexión e inténtalo de nuevo.",
       "notFound": "Incidencia no encontrada.",
+      "notAllowed": "Solo un supervisor de flota o un administrador puede cambiar el estado de una incidencia.",
       "vehicle-required": "El vehículo es obligatorio",
       "type-required": "El tipo de incidencia es obligatorio",
       "description-required": "La descripción es obligatoria",
@@ -555,7 +556,8 @@
       "drivers": "Conductores",
       "assignments": "Asignaciones de vehículos",
       "newDriver": "Registrar conductor",
-      "inspectionDetail": "Detalle de la inspección"
+      "inspectionDetail": "Detalle de la inspección",
+      "report": "Reporte de flota"
     },
     "states": {
       "loading": "Cargando…",
@@ -619,7 +621,28 @@
       "inspectionFailed": "En falla",
       "inspectionEvaluation": "Resultado",
       "inspectionNotEvaluated": "Sin evaluar",
-      "inspectionOpen": "Ver detalle"
+      "inspectionOpen": "Ver detalle",
+      "incidentHistory": "Historial de incidencias",
+      "noIncidents": "Este vehículo no tiene incidencias registradas.",
+      "incidentDate": "Reportada el",
+      "incidentDescription": "Descripción",
+      "incidentSeverity": "Severidad",
+      "incidentStatus": "Estado",
+      "incidentFollowUp": "Seguimiento",
+      "incidentFollowUpCounts": "{{actions}} acciones correctivas · {{repairs}} reparaciones",
+      "incidentResolution": "Resolución",
+      "incidentUnresolved": "Aún sin resolver",
+      "incidentOpen": "Ver incidencia",
+      "statusHistory": "Historial de estados",
+      "noStatusChanges": "El estado de este vehículo aún no ha cambiado.",
+      "statusChangeFrom": "Antes:",
+      "statusChangeReason": "Motivo",
+      "statusChangeInspection": "Ver inspección",
+      "statusChangeOrigin": {
+        "INSPECTION": "Inspección",
+        "REEVALUATION": "Reevaluación",
+        "BLOCK_LIFT": "Bloqueo levantado"
+      }
     },
     "validation": {
       "required": "Este campo es obligatorio.",
@@ -711,7 +734,35 @@
       "back": "Volver",
       "viewVehicles": "Ver vehículos",
       "viewDrivers": "Ver conductores",
-      "manageAssignments": "Gestionar asignaciones"
+      "manageAssignments": "Gestionar asignaciones",
+      "viewReport": "Ver reporte"
+    },
+    "report": {
+      "title": "Reporte de flota",
+      "subtitle": "Estado de los vehículos y documentos por vencer, para revisar o compartir.",
+      "generatedOn": "Generado el {{date}}",
+      "fleet": "Flota",
+      "allFleets": "Todas las flotas",
+      "print": "Imprimir",
+      "download": "Descargar",
+      "totals": {
+        "title": "Totales por estado",
+        "total": "Total de vehículos",
+        "vehicles": "Vehículos"
+      },
+      "notEnabled": {
+        "title": "Vehículos no habilitados",
+        "vehicle": "Vehículo",
+        "empty": "No hay vehículos no habilitados."
+      },
+      "expiring": {
+        "title": "Documentos por vencer",
+        "type": "Tipo de documento",
+        "number": "Número",
+        "expiresOn": "Vence",
+        "daysLeft": "Días restantes",
+        "empty": "No hay documentos por vencer."
+      }
     },
     "notifications": {
       "vehicleRegistered": "Vehículo {{plate}} registrado.",
@@ -723,8 +774,10 @@
     },
     "errors": {
       "loadFailed": "No se pudo cargar la Gestión de Flota. Revisa tu conexión e inténtalo de nuevo.",
+      "documentsFailed": "No se pudieron cargar los documentos por vencer. Revisa tu conexión e inténtalo de nuevo.",
       "inspectionsFailed": "No se pudo cargar el historial de inspecciones.",
       "inspectionDetailFailed": "No se pudo cargar la inspección.",
+      "inspectionNotOfVehicle": "Esta inspección no pertenece al vehículo seleccionado.",
       "saveFailed": "No se pudo completar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
       "invalidVehicle": "Completa todos los campos con valores válidos.",
       "plateTaken": "La placa ya está registrada.",
@@ -744,7 +797,9 @@
       "driverAlreadyRegistered": "Esta cuenta de usuario ya está registrada como conductor.",
       "driverUserNotFound": "La cuenta de usuario no existe.",
       "notAllowed": "Solo un supervisor de flota o un administrador puede hacer esto.",
-      "assignmentOutdated": "El vehículo, el conductor o la asignación cambiaron mientras tanto. Se actualizaron los datos; revísalos e inténtalo de nuevo."
+      "assignmentOutdated": "El vehículo, el conductor o la asignación cambiaron mientras tanto. Se actualizaron los datos; revísalos e inténtalo de nuevo.",
+      "incidentsFailed": "No se pudo cargar el historial de incidencias.",
+      "statusChangesFailed": "No se pudo cargar el historial de estados."
     }
   },
   "documents": {

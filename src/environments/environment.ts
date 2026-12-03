@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  version: '0.8.0',
+  version: '0.9.0',
   landingPageUrl: 'https://1asi0729-2620-16692-bitmeisters.github.io/fleet-safe-website',
   platformProviderApiBaseUrl: 'https://fleetsafe-api.onrender.com/api/v1',
   backendApiBaseUrl: 'https://fleetsafe-api.nicesky-02088f36.chilecentral.azurecontainerapps.io/api/v1',
@@ -19,6 +19,7 @@ export const environment = {
   backendDocumentTypesEndpointPath: '/document-types',
   backendOperationalStatusesEndpointPath: '/operational-statuses',
   backendEvaluationsEndpointPath: '/evaluations',
+  backendStatusChangesEndpointPath: '/status-changes',
   backendBlockLiftsEndpointPath: '/block-lifts',
   backendReevaluationsEndpointPath: '/reevaluations',
   backendPlansEndpointPath: '/plans',

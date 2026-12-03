@@ -14,7 +14,12 @@ import { AssignVehicleCommand } from '../domain/model/assign-vehicle.command';
 import { RegisterDriverCommand } from '../domain/model/register-driver.command';
 import { VehicleAssignment } from '../domain/model/vehicle-assignment.entity';
 import { InspectionRange } from '../domain/model/inspection-period';
+import { VehicleDocumentationApi } from '../../vehicle-documentation/infrastructure/vehicle-documentation-api';
+import { VehicleDocument } from '../../vehicle-documentation/domain/model/vehicle-document.entity';
+import { DocumentType } from '../../vehicle-documentation/domain/model/document-type.entity';
 import { VehicleEvaluation } from '../domain/model/vehicle-evaluation.entity';
+import { VehicleIncidentSummary } from '../domain/model/vehicle-incident-summary.entity';
+import { VehicleStatusChange } from '../domain/model/vehicle-status-change.entity';
 import { VehicleInspectionSummary } from '../domain/model/vehicle-inspection-summary.entity';
 
 import { CompaniesApiEndpoint } from './companies-api-endpoint';
@@ -23,6 +28,8 @@ import { VehiclesApiEndpoint } from './vehicles-api-endpoint';
 import { DriversApiEndpoint } from './drivers-api-endpoint';
 import { VehicleAssignmentsApiEndpoint } from './vehicle-assignments-api-endpoint';
 import { VehicleEvaluationsApiEndpoint } from './vehicle-evaluations-api-endpoint';
+import { VehicleIncidentsApiEndpoint } from './vehicle-incidents-api-endpoint';
+import { VehicleStatusChangesApiEndpoint } from './vehicle-status-changes-api-endpoint';
 import { VehicleInspectionsApiEndpoint } from './vehicle-inspections-api-endpoint';
 
 @Injectable({
@@ -31,6 +38,7 @@ import { VehicleInspectionsApiEndpoint } from './vehicle-inspections-api-endpoin
 export class FleetApi extends BaseApi {
   private readonly http = inject(HttpClient);
   private readonly inspectionApi = inject(InspectionApi);
+  private readonly documentationApi = inject(VehicleDocumentationApi);
 
   private readonly companiesEndpoint = new CompaniesApiEndpoint(this.http);
   private readonly fleetsEndpoint = new FleetsApiEndpoint(this.http);
@@ -39,6 +47,17 @@ export class FleetApi extends BaseApi {
   private readonly assignmentsEndpoint = new VehicleAssignmentsApiEndpoint(this.http);
   private readonly vehicleInspectionsEndpoint = new VehicleInspectionsApiEndpoint(this.http);
   private readonly vehicleEvaluationsEndpoint = new VehicleEvaluationsApiEndpoint(this.http);
+  private readonly vehicleIncidentsEndpoint = new VehicleIncidentsApiEndpoint(this.http);
+  private readonly vehicleStatusChangesEndpoint = new VehicleStatusChangesApiEndpoint(this.http);
+
+  getVehicleDocuments(): Observable<VehicleDocument[]> {
+    return this.documentationApi.getVehicleDocuments();
+  }
+
+  /** Document types, read from Vehicle Documentation (US36). */
+  getDocumentTypes(): Observable<DocumentType[]> {
+    return this.documentationApi.getDocumentTypes();
+  }
 
   getCompanies(): Observable<Company[]> {
     return this.companiesEndpoint.getMine();
@@ -103,6 +122,14 @@ export class FleetApi extends BaseApi {
 
   getVehicleEvaluations(vehicleId: string): Observable<VehicleEvaluation[]> {
     return this.vehicleEvaluationsEndpoint.getByVehicleId(vehicleId);
+  }
+
+  getVehicleIncidents(vehicleId: string): Observable<VehicleIncidentSummary[]> {
+    return this.vehicleIncidentsEndpoint.getByVehicleId(vehicleId);
+  }
+
+  getVehicleStatusChanges(vehicleId: string): Observable<VehicleStatusChange[]> {
+    return this.vehicleStatusChangesEndpoint.getByVehicleId(vehicleId);
   }
 
   deleteVehicle(id: string): Observable<void> {

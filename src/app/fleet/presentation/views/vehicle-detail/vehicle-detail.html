@@ -128,6 +128,68 @@
 
     <mat-card appearance="outlined">
       <mat-card-header>
+        <mat-card-title>{{ 'fleet.vehicles.statusHistory' | translate }}</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if (statusChangesError(); as errorKey) {
+          <div class="state state-error" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>
+            <span>{{ errorKey | translate }}</span>
+            <button mat-stroked-button type="button" (click)="store.loadVehicleStatusChanges(current.id)">
+              {{ 'fleet.states.retry' | translate }}
+            </button>
+          </div>
+        } @else if (!statusChangesRequested()) {
+          <div class="state" role="status" aria-live="polite">
+            <mat-progress-spinner
+              mode="indeterminate"
+              diameter="32"
+              [attr.aria-label]="'fleet.states.loading' | translate"
+            />
+          </div>
+        } @else if (statusChanges().length === 0) {
+          <p class="empty" role="status">{{ 'fleet.vehicles.noStatusChanges' | translate }}</p>
+        } @else {
+          <ol class="timeline" [attr.aria-label]="'fleet.vehicles.statusHistory' | translate">
+            @for (change of statusChanges(); track change.id) {
+              <li class="timeline-item">
+                <div class="timeline-head">
+                  <app-vehicle-status-badge [status]="change.status" />
+                  <span class="timeline-origin">
+                    {{ 'fleet.vehicles.statusChangeOrigin.' + change.origin | translate }}
+                  </span>
+                  <time class="muted" [attr.datetime]="change.changedAt">
+                    {{ change.changedAt | date: 'dd/MM/yyyy HH:mm' }}
+                  </time>
+                </div>
+                @if (change.previousStatus; as previous) {
+                  <p class="timeline-detail">
+                    {{ 'fleet.vehicles.statusChangeFrom' | translate }}
+                    {{ 'fleet.status.' + previous | translate }}
+                  </p>
+                }
+                @if (change.reason) {
+                  <p class="timeline-detail">
+                    {{ 'fleet.vehicles.statusChangeReason' | translate }}: {{ change.reason }}
+                  </p>
+                }
+                @if (change.inspectionId && change.origin !== 'BLOCK_LIFT') {
+                  <a
+                    mat-button
+                    [routerLink]="['/fleet/vehicles', current.id, 'inspections', change.inspectionId]">
+                    {{ 'fleet.vehicles.statusChangeInspection' | translate }}
+                  </a>
+                }
+              </li>
+            }
+          </ol>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
         <mat-card-title>{{ 'fleet.vehicles.inspectionHistory' | translate }}</mat-card-title>
       </mat-card-header>
 
@@ -261,6 +323,102 @@
 
               <tr mat-header-row *matHeaderRowDef="inspectionColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: inspectionColumns"></tr>
+
+            </table>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ 'fleet.vehicles.incidentHistory' | translate }}</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if (incidentsError(); as errorKey) {
+          <div class="state state-error" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>
+            <span>{{ errorKey | translate }}</span>
+            <button mat-stroked-button type="button" (click)="store.loadVehicleIncidents(current.id)">
+              {{ 'fleet.states.retry' | translate }}
+            </button>
+          </div>
+        } @else if (!incidentsRequested()) {
+          <div class="state" role="status" aria-live="polite">
+            <mat-progress-spinner
+              mode="indeterminate"
+              diameter="32"
+              [attr.aria-label]="'fleet.states.loading' | translate"
+            />
+          </div>
+        } @else if (incidents().length === 0) {
+          <p class="empty" role="status">{{ 'fleet.vehicles.noIncidents' | translate }}</p>
+        } @else {
+          <div class="table-wrapper">
+            <table mat-table [dataSource]="incidents()">
+
+              <ng-container matColumnDef="reportedAt">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.incidentDate' | translate }}</th>
+                <td mat-cell *matCellDef="let incident">
+                  {{ incident.reportedAt | date: 'dd/MM/yyyy HH:mm' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.incidentDescription' | translate }}</th>
+                <td mat-cell *matCellDef="let incident">{{ incident.description }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="severity">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.incidentSeverity' | translate }}</th>
+                <td mat-cell *matCellDef="let incident">
+                  {{ 'incident.severity.' + incident.severity | translate }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.incidentStatus' | translate }}</th>
+                <td mat-cell *matCellDef="let incident">
+                  {{ 'incident.status.' + incident.status | translate }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.incidentFollowUp' | translate }}</th>
+                <td mat-cell *matCellDef="let incident">
+                  {{
+                    'fleet.vehicles.incidentFollowUpCounts'
+                      | translate: { actions: incident.correctiveActionCount, repairs: incident.repairCount }
+                  }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="resolution">
+                <th mat-header-cell *matHeaderCellDef>{{ 'fleet.vehicles.incidentResolution' | translate }}</th>
+                <td mat-cell *matCellDef="let incident">
+                  @if (incident.isResolved) {
+                    {{ incident.resolutionType }}
+                    @if (incident.resolvedAt) {
+                      <span class="muted">{{ incident.resolvedAt | date: 'dd/MM/yyyy' }}</span>
+                    }
+                  } @else {
+                    <span class="muted">{{ 'fleet.vehicles.incidentUnresolved' | translate }}</span>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="open">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let incident">
+                  <a mat-button [routerLink]="['/incidents', incident.id]">
+                    {{ 'fleet.vehicles.incidentOpen' | translate }}
+                  </a>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="incidentColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: incidentColumns"></tr>
 
             </table>
           </div>
