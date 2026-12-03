@@ -23,6 +23,7 @@ import { RegisterVehicleCommand } from '../domain/model/register-vehicle.command
 import { UpdateVehicleCommand } from '../domain/model/update-vehicle.command';
 import type { VehicleAssignment } from '../domain/model/vehicle-assignment.entity';
 import { VehicleAssignmentPolicy } from '../domain/model/vehicle-assignment.policy';
+import { VehicleIncidentSummary } from '../domain/model/vehicle-incident-summary.entity';
 import { VehicleInspectionSummary } from '../domain/model/vehicle-inspection-summary.entity';
 import { VehicleStatus } from '../domain/model/vehicle-status.enum';
 import { Vehicle } from '../domain/model/vehicle.entity';
@@ -80,6 +81,13 @@ export class FleetStore {
   private readonly inspectionEvaluationsSignal = signal<Record<string, VehicleStatus>>({});
   /** Status that the evaluation gave to the vehicle, by identifier of the inspection. */
   readonly inspectionEvaluations = this.inspectionEvaluationsSignal.asReadonly();
+
+  private readonly vehicleIncidentsSignal = signal<Record<string, VehicleIncidentSummary[]>>({});
+  /** Incident history of each vehicle that was opened, from the latest report to the oldest. */
+  readonly vehicleIncidents = this.vehicleIncidentsSignal.asReadonly();
+
+  private readonly incidentsErrorSignal = signal<string | null>(null);
+  readonly incidentsError = this.incidentsErrorSignal.asReadonly();
 
   private readonly inspectionDetailSignal = signal<Inspection | null>(null);
   /** Inspection opened from the history of a vehicle, with its results. */
@@ -337,6 +345,38 @@ export class FleetStore {
         })),
       error: () => undefined,
     });
+  };
+
+  /** Number of the latest incident history request of each vehicle. */
+  private readonly incidentsRequests = new Map<string, number>();
+
+  /**
+   * Loads the incidents reported for a vehicle, from the latest report to the oldest (US31).
+   * @param vehicleId - Identifier of the vehicle.
+   *
+   * @remarks
+   * Only the answer to the latest request of the vehicle updates its history, so a late answer
+   * never replaces a newer one.
+   */
+  loadVehicleIncidents = (vehicleId: string): void => {
+    const requestNumber = (this.incidentsRequests.get(vehicleId) ?? 0) + 1;
+    this.incidentsRequests.set(vehicleId, requestNumber);
+    const isLatest = () => this.incidentsRequests.get(vehicleId) === requestNumber;
+    this.incidentsErrorSignal.set(null);
+
+    this.fleetApi
+      .getVehicleIncidents(vehicleId)
+      .pipe(retry(2))
+      .subscribe({
+        next: (summaries) => {
+          if (!isLatest()) return;
+          this.vehicleIncidentsSignal.update((current) => ({ ...current, [vehicleId]: summaries }));
+        },
+        error: () => {
+          if (!isLatest()) return;
+          this.incidentsErrorSignal.set('fleet.errors.incidentsFailed');
+        },
+      });
   };
 
   /**
