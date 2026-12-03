@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The inspection history of a vehicle shows the period that was applied last, even when an earlier search answers later.
+- A past inspection that is no longer open does not replace the one being shown when it answers late.
+- The inspection history keeps only the inspections that started between the chosen dates, both days included.
+- A past inspection is shown only under its own vehicle; opening it under another vehicle shows a message with a link back.
+
 ## [0.8.0] - 2026-12-02
 
 ### Added
