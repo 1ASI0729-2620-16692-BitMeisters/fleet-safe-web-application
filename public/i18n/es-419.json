@@ -736,6 +736,7 @@
       "loadFailed": "No se pudo cargar la Gestión de Flota. Revisa tu conexión e inténtalo de nuevo.",
       "inspectionsFailed": "No se pudo cargar el historial de inspecciones.",
       "inspectionDetailFailed": "No se pudo cargar la inspección.",
+      "inspectionNotOfVehicle": "Esta inspección no pertenece al vehículo seleccionado.",
       "saveFailed": "No se pudo completar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
       "invalidVehicle": "Completa todos los campos con valores válidos.",
       "plateTaken": "La placa ya está registrada.",
