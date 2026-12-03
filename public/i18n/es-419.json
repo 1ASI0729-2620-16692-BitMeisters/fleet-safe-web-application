@@ -556,7 +556,8 @@
       "drivers": "Conductores",
       "assignments": "Asignaciones de vehículos",
       "newDriver": "Registrar conductor",
-      "inspectionDetail": "Detalle de la inspección"
+      "inspectionDetail": "Detalle de la inspección",
+      "report": "Reporte de flota"
     },
     "states": {
       "loading": "Cargando…",
@@ -712,7 +713,35 @@
       "back": "Volver",
       "viewVehicles": "Ver vehículos",
       "viewDrivers": "Ver conductores",
-      "manageAssignments": "Gestionar asignaciones"
+      "manageAssignments": "Gestionar asignaciones",
+      "viewReport": "Ver reporte"
+    },
+    "report": {
+      "title": "Reporte de flota",
+      "subtitle": "Estado de los vehículos y documentos por vencer, para revisar o compartir.",
+      "generatedOn": "Generado el {{date}}",
+      "fleet": "Flota",
+      "allFleets": "Todas las flotas",
+      "print": "Imprimir",
+      "download": "Descargar",
+      "totals": {
+        "title": "Totales por estado",
+        "total": "Total de vehículos",
+        "vehicles": "Vehículos"
+      },
+      "notEnabled": {
+        "title": "Vehículos no habilitados",
+        "vehicle": "Vehículo",
+        "empty": "No hay vehículos no habilitados."
+      },
+      "expiring": {
+        "title": "Documentos por vencer",
+        "type": "Tipo de documento",
+        "number": "Número",
+        "expiresOn": "Vence",
+        "daysLeft": "Días restantes",
+        "empty": "No hay documentos por vencer."
+      }
     },
     "notifications": {
       "vehicleRegistered": "Vehículo {{plate}} registrado.",
@@ -724,6 +753,7 @@
     },
     "errors": {
       "loadFailed": "No se pudo cargar la Gestión de Flota. Revisa tu conexión e inténtalo de nuevo.",
+      "documentsFailed": "No se pudieron cargar los documentos por vencer. Revisa tu conexión e inténtalo de nuevo.",
       "inspectionsFailed": "No se pudo cargar el historial de inspecciones.",
       "inspectionDetailFailed": "No se pudo cargar la inspección.",
       "saveFailed": "No se pudo completar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
