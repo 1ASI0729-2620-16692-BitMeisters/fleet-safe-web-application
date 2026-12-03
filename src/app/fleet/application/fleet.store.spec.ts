@@ -198,4 +198,39 @@ describe('FleetStore inspection history', () => {
     expect(store.inspectionDetail()).toBeNull();
     expect(store.inspectionDetailError()).toBe('fleet.errors.inspectionDetailFailed');
   });
+
+  it('keeps the period applied last when an earlier search answers later', () => {
+    const older = new Subject<VehicleInspectionSummary[]>();
+    const newer = new Subject<VehicleInspectionSummary[]>();
+    api.getVehicleInspections.mockReturnValueOnce(older).mockReturnValueOnce(newer);
+    const store = createStore();
+
+    store.loadVehicleInspections('vehicle-1', { from: '2026-02-01', to: '2026-02-28' });
+    store.loadVehicleInspections('vehicle-1', { from: '2026-03-01', to: '2026-03-31' });
+    newer.next([summary('march', '2026-03-05T10:00:00Z')]);
+    older.next([summary('february', '2026-02-05T10:00:00Z')]);
+    older.error(new Error('offline'));
+
+    expect(store.vehicleInspections()['vehicle-1'].map((item) => item.id)).toEqual(['march']);
+    expect(store.inspectionsError()).toBeNull();
+    expect(store.inspectionsLoading()).toBe(false);
+  });
+
+  it('ignores a late answer for an inspection that is no longer open', () => {
+    const first = new Subject<Inspection>();
+    const second = new Subject<Inspection>();
+    api.getInspectionDetail.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const store = createStore();
+    const current = { id: 'inspection-2' } as Inspection;
+
+    store.loadInspectionDetail('inspection-1');
+    store.loadInspectionDetail('inspection-2');
+    second.next(current);
+    first.next({ id: 'inspection-1' } as Inspection);
+    first.error(new Error('offline'));
+
+    expect(store.inspectionDetail()).toBe(current);
+    expect(store.inspectionDetailError()).toBeNull();
+    expect(store.inspectionDetailLoading()).toBe(false);
+  });
 });
