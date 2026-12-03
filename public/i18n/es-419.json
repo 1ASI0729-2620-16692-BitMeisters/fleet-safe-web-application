@@ -631,7 +631,17 @@
       "incidentFollowUpCounts": "{{actions}} acciones correctivas · {{repairs}} reparaciones",
       "incidentResolution": "Resolución",
       "incidentUnresolved": "Aún sin resolver",
-      "incidentOpen": "Ver incidencia"
+      "incidentOpen": "Ver incidencia",
+      "statusHistory": "Historial de estados",
+      "noStatusChanges": "El estado de este vehículo aún no ha cambiado.",
+      "statusChangeFrom": "Antes:",
+      "statusChangeReason": "Motivo",
+      "statusChangeInspection": "Ver inspección",
+      "statusChangeOrigin": {
+        "INSPECTION": "Inspección",
+        "REEVALUATION": "Reevaluación",
+        "BLOCK_LIFT": "Bloqueo levantado"
+      }
     },
     "validation": {
       "required": "Este campo es obligatorio.",
@@ -758,7 +768,8 @@
       "driverUserNotFound": "La cuenta de usuario no existe.",
       "notAllowed": "Solo un supervisor de flota o un administrador puede hacer esto.",
       "assignmentOutdated": "El vehículo, el conductor o la asignación cambiaron mientras tanto. Se actualizaron los datos; revísalos e inténtalo de nuevo.",
-      "incidentsFailed": "No se pudo cargar el historial de incidencias."
+      "incidentsFailed": "No se pudo cargar el historial de incidencias.",
+      "statusChangesFailed": "No se pudo cargar el historial de estados."
     }
   },
   "documents": {

@@ -62,7 +62,7 @@ describe('FleetStore incident history', () => {
     store.loadVehicleIncidents('vehicle-1');
 
     expect(store.vehicleIncidents()['vehicle-1'].map((item) => item.id)).toEqual(['new', 'old']);
-    expect(store.incidentsError()).toBeNull();
+    expect(store.incidentsErrors()['vehicle-1']).toBeUndefined();
   });
 
   it('keeps an empty history for a vehicle without incidents', () => {
@@ -80,7 +80,7 @@ describe('FleetStore incident history', () => {
 
     store.loadVehicleIncidents('vehicle-1');
 
-    expect(store.incidentsError()).toBe('fleet.errors.incidentsFailed');
+    expect(store.incidentsErrors()['vehicle-1']).toBe('fleet.errors.incidentsFailed');
   });
 
   it('ignores the late answer of a previous request', () => {
@@ -95,5 +95,18 @@ describe('FleetStore incident history', () => {
     first.next([summary('stale', '2026-11-01T10:00:00Z')]);
 
     expect(store.vehicleIncidents()['vehicle-1'].map((item) => item.id)).toEqual(['latest']);
+  });
+
+  it('keeps the failure of a vehicle out of the history of another one', () => {
+    const late = new Subject<never>();
+    api.getVehicleIncidents.mockReturnValueOnce(late).mockReturnValueOnce(of([]));
+    const store = createStore();
+
+    store.loadVehicleIncidents('vehicle-a');
+    store.loadVehicleIncidents('vehicle-b');
+    late.error(new Error('offline'));
+
+    expect(store.incidentsErrors()['vehicle-a']).toBe('fleet.errors.incidentsFailed');
+    expect(store.incidentsErrors()['vehicle-b']).toBeUndefined();
   });
 });

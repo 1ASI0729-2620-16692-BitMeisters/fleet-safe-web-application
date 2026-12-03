@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- A supervisor or an administrator sees, in the detail of a vehicle, the history of its status, most recent first: each change shows the new status, the one before, whether it came from an inspection, a reevaluation or a lifted block, and the reason of a lifted block.
 - A supervisor or an administrator sees, in the detail of a vehicle, its incident history from the latest report to the oldest, with the severity, status, follow-up and resolution of each incident, and opens any of them.
 
 ### Fixed

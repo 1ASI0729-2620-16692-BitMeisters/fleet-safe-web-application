@@ -19,6 +19,7 @@ export const environment = {
   backendDocumentTypesEndpointPath: '/document-types',
   backendOperationalStatusesEndpointPath: '/operational-statuses',
   backendEvaluationsEndpointPath: '/evaluations',
+  backendStatusChangesEndpointPath: '/status-changes',
   backendBlockLiftsEndpointPath: '/block-lifts',
   backendReevaluationsEndpointPath: '/reevaluations',
   backendPlansEndpointPath: '/plans',
