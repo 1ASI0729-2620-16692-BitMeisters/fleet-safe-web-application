@@ -631,7 +631,17 @@
       "incidentFollowUpCounts": "{{actions}} corrective actions · {{repairs}} repairs",
       "incidentResolution": "Resolution",
       "incidentUnresolved": "Not resolved yet",
-      "incidentOpen": "View incident"
+      "incidentOpen": "View incident",
+      "statusHistory": "Status history",
+      "noStatusChanges": "The status of this vehicle has not changed yet.",
+      "statusChangeFrom": "Before:",
+      "statusChangeReason": "Reason",
+      "statusChangeInspection": "View inspection",
+      "statusChangeOrigin": {
+        "INSPECTION": "Inspection",
+        "REEVALUATION": "Reevaluation",
+        "BLOCK_LIFT": "Block lifted"
+      }
     },
     "validation": {
       "required": "This field is required.",
@@ -758,7 +768,8 @@
       "driverUserNotFound": "The user account does not exist.",
       "notAllowed": "Only a fleet supervisor or an administrator can do this.",
       "assignmentOutdated": "The vehicle, the driver or the assignment changed in the meantime. The data was refreshed; review it and try again.",
-      "incidentsFailed": "Could not load the incident history."
+      "incidentsFailed": "Could not load the incident history.",
+      "statusChangesFailed": "Could not load the status history."
     }
   },
   "documents": {
