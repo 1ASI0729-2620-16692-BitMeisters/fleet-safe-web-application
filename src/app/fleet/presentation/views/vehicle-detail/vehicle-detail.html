@@ -132,7 +132,7 @@
       </mat-card-header>
 
       <mat-card-content>
-        @if (store.statusChangesError(); as errorKey) {
+        @if (statusChangesError(); as errorKey) {
           <div class="state state-error" role="alert">
             <mat-icon aria-hidden="true">error</mat-icon>
             <span>{{ errorKey | translate }}</span>
@@ -336,7 +336,7 @@
       </mat-card-header>
 
       <mat-card-content>
-        @if (store.incidentsError(); as errorKey) {
+        @if (incidentsError(); as errorKey) {
           <div class="state state-error" role="alert">
             <mat-icon aria-hidden="true">error</mat-icon>
             <span>{{ errorKey | translate }}</span>

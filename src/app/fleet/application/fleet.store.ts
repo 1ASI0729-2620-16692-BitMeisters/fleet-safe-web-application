@@ -87,15 +87,17 @@ export class FleetStore {
   /** Incident history of each vehicle that was opened, from the latest report to the oldest. */
   readonly vehicleIncidents = this.vehicleIncidentsSignal.asReadonly();
 
-  private readonly incidentsErrorSignal = signal<string | null>(null);
-  readonly incidentsError = this.incidentsErrorSignal.asReadonly();
+  private readonly incidentsErrorsSignal = signal<Record<string, string>>({});
+  /** Translation key of the error that the incident history of each vehicle raised, if any. */
+  readonly incidentsErrors = this.incidentsErrorsSignal.asReadonly();
 
   private readonly vehicleStatusChangesSignal = signal<Record<string, VehicleStatusChange[]>>({});
   /** Status history of each vehicle that was opened, most recent change first. */
   readonly vehicleStatusChanges = this.vehicleStatusChangesSignal.asReadonly();
 
-  private readonly statusChangesErrorSignal = signal<string | null>(null);
-  readonly statusChangesError = this.statusChangesErrorSignal.asReadonly();
+  private readonly statusChangesErrorsSignal = signal<Record<string, string>>({});
+  /** Translation key of the error that the status history of each vehicle raised, if any. */
+  readonly statusChangesErrors = this.statusChangesErrorsSignal.asReadonly();
 
   private readonly inspectionDetailSignal = signal<Inspection | null>(null);
   /** Inspection opened from the history of a vehicle, with its results. */
@@ -370,7 +372,10 @@ export class FleetStore {
     const requestNumber = (this.incidentsRequests.get(vehicleId) ?? 0) + 1;
     this.incidentsRequests.set(vehicleId, requestNumber);
     const isLatest = () => this.incidentsRequests.get(vehicleId) === requestNumber;
-    this.incidentsErrorSignal.set(null);
+    this.incidentsErrorsSignal.update((current) => {
+      const { [vehicleId]: _cleared, ...others } = current;
+      return others;
+    });
 
     this.fleetApi
       .getVehicleIncidents(vehicleId)
@@ -382,7 +387,10 @@ export class FleetStore {
         },
         error: () => {
           if (!isLatest()) return;
-          this.incidentsErrorSignal.set('fleet.errors.incidentsFailed');
+          this.incidentsErrorsSignal.update((current) => ({
+            ...current,
+            [vehicleId]: 'fleet.errors.incidentsFailed',
+          }));
         },
       });
   };
@@ -402,7 +410,10 @@ export class FleetStore {
     const requestNumber = (this.statusChangesRequests.get(vehicleId) ?? 0) + 1;
     this.statusChangesRequests.set(vehicleId, requestNumber);
     const isLatest = () => this.statusChangesRequests.get(vehicleId) === requestNumber;
-    this.statusChangesErrorSignal.set(null);
+    this.statusChangesErrorsSignal.update((current) => {
+      const { [vehicleId]: _cleared, ...others } = current;
+      return others;
+    });
 
     this.fleetApi
       .getVehicleStatusChanges(vehicleId)
@@ -417,7 +428,10 @@ export class FleetStore {
         },
         error: () => {
           if (!isLatest()) return;
-          this.statusChangesErrorSignal.set('fleet.errors.statusChangesFailed');
+          this.statusChangesErrorsSignal.update((current) => ({
+            ...current,
+            [vehicleId]: 'fleet.errors.statusChangesFailed',
+          }));
         },
       });
   };

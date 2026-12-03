@@ -91,6 +91,14 @@ export class VehicleDetail {
     () => this.vehicleId() in this.store.vehicleInspections(),
   );
 
+  protected readonly statusChangesError = computed(
+    () => this.store.statusChangesErrors()[this.vehicleId()] ?? null,
+  );
+
+  protected readonly incidentsError = computed(
+    () => this.store.incidentsErrors()[this.vehicleId()] ?? null,
+  );
+
   protected readonly statusChanges = computed(
     () => this.store.vehicleStatusChanges()[this.vehicleId()] ?? [],
   );
